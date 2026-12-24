@@ -274,6 +274,68 @@ const WorldMap = (() => {
         isMushroom: false,
       });
     }
+
+    // --- Taman Penempa: area di ATAS Rumah Penempa Besi (rumah di x=7,5
+    // y=9,8). Batas taman: kolom tile 3-10, baris tile 2-7 (x 3,0-11,0,
+    // y 2,0-8,0), tepat di utara perkemahan kurcaci. Pohon/semak/batu di
+    // dalam batas ini dibabat dan diganti taman sungguhan; semua area di
+    // luar batas tidak disentuh sama sekali. Penyaringan dilakukan SETELAH
+    // loop penempatan pohon agar penempatan di area lain persis sama. ---
+    const garden = { x1: 3 * TILE_SIZE, y1: 2 * TILE_SIZE, x2: 11 * TILE_SIZE, y2: 8 * TILE_SIZE };
+    for (let i = props.length - 1; i >= 0; i--) {
+      const p = props[i];
+      const isWild = ['pine', 'oak', 'elfTree', 'bush', 'rock'].includes(p.type);
+      if (isWild && p.x >= garden.x1 && p.x < garden.x2 && p.y >= garden.y1 && p.y < garden.y2) {
+        props.splice(i, 1);
+      }
+    }
+
+    // Jalan setapak taman berbentuk salib (juga tampil di minimap):
+    // jalan tegak 2 tile di tengah + jalan mendatar 1 tile.
+    fillRect(6, 2, 2, 6, T_STONE);
+    fillRect(3, 4, 8, 1, T_STONE);
+
+    // Hamparan rumput taman + pola bunga digambar sebagai alas taman.
+    props.push({ type: 'forgeGardenGround', x: 7 * TILE_SIZE, y: 2 * TILE_SIZE, solid: false });
+
+    // Empat petak bunga di kuadran taman.
+    for (const [c, r] of [[4.5, 3.0], [9.5, 3.0], [4.5, 6.5], [9.5, 6.5]]) {
+      props.push({ type: 'elfGarden', x: c * TILE_SIZE, y: r * TILE_SIZE, solid: false });
+    }
+
+    // Air mancur kecil di persimpangan jalan taman.
+    props.push({ type: 'gardenFountain', x: 7 * TILE_SIZE, y: 4.7 * TILE_SIZE, solid: true, colR: 30 });
+
+    // Bangku taman menghadap air mancur.
+    props.push({ type: 'gardenBench', x: 5.5 * TILE_SIZE, y: 5.6 * TILE_SIZE, solid: true, colR: 16 });
+    props.push({ type: 'gardenBench', x: 8.5 * TILE_SIZE, y: 5.6 * TILE_SIZE, solid: true, colR: 16 });
+
+    // Lentera emas di sepanjang jalan tegak.
+    for (const [c, r] of [[6.3, 2.6], [7.7, 2.6], [6.3, 7.4], [7.7, 7.4]]) {
+      props.push({ type: 'elfLantern', x: c * TILE_SIZE, y: r * TILE_SIZE, solid: false });
+    }
+
+    // Jamur ungu bercahaya di sisi petak bunga selatan.
+    for (const [c, r] of [[3.8, 5.7], [10.2, 5.7]]) {
+      props.push({ type: 'elfMushroom', x: c * TILE_SIZE, y: r * TILE_SIZE, solid: false });
+    }
+
+    // Semak topiari bulat di empat sudut dalam taman.
+    for (const [c, r] of [[3.6, 2.6], [10.4, 2.6], [3.6, 7.4], [10.4, 7.4]]) {
+      props.push({ type: 'gardenTopiary', x: c * TILE_SIZE, y: r * TILE_SIZE, solid: true, colR: 14 });
+    }
+
+    // Pagar tanaman mengelilingi taman, dengan celah pintu masuk di
+    // sisi selatan (menghadap Rumah Penempa Besi) selebar jalan tegak.
+    const hedge = (c, r) =>
+      props.push({ type: 'gardenHedge', x: c * TILE_SIZE, y: r * TILE_SIZE, solid: true, colR: 14 });
+    for (let c = 3.3; c <= 10.71; c += 0.8) hedge(c, 2.15); // sisi utara
+    for (let r = 2.9; r <= 7.11; r += 0.8) { hedge(3.15, r); hedge(10.85, r); } // barat & timur
+    for (let c = 3.3; c <= 5.51; c += 0.8) hedge(c, 7.85); // selatan kiri pintu
+    for (let c = 8.5; c <= 10.71; c += 0.8) hedge(c, 7.85); // selatan kanan pintu
+
+    // Gerbang lengkung berbunga di pintu masuk selatan (bisa dilewati).
+    props.push({ type: 'gardenArch', x: 7 * TILE_SIZE, y: 7.9 * TILE_SIZE, solid: false });
   }
 
   buildWorld();

@@ -1880,6 +1880,217 @@
     ctx.restore();
   }
 
+  // --- Taman Penempa (di atas Rumah Penempa Besi, kolom 3-10 baris 2-7) ---
+
+  // Alas taman: rumput mint terang, jalan setapak salib krem, dan hamparan
+  // bunga pastel berpola di empat kuadran. Prop ini berjangkar di tengah
+  // sisi utara taman (x=7 tile, y=2 tile) dan digambar sebelum karakter.
+  function drawForgeGardenGround(prop, time) {
+    ctx.save();
+    ctx.translate(Math.round(prop.x), Math.round(prop.y));
+    const T = 48;
+    // Rumput taman (lebih terang dari hutan di sekelilingnya)
+    for (let r = 0; r < 6; r++) {
+      for (let c = 0; c < 8; c++) {
+        ctx.fillStyle = (r + c) % 2 === 0 ? '#5cab62' : '#54a25b';
+        ctx.fillRect(-4 * T + c * T, r * T, T, T);
+      }
+    }
+    // Jalan setapak salib krem
+    ctx.fillStyle = '#e9dcbc';
+    ctx.fillRect(-T, 0, 2 * T, 6 * T);
+    ctx.fillRect(-4 * T, 2 * T, 8 * T, T);
+    // Kerikil jalan
+    ctx.fillStyle = '#d3bf96';
+    for (let i = 0; i < 40; i++) {
+      const px = -44 + ((i * 37) % 84);
+      const py = (i * 53) % (6 * T - 8);
+      ctx.fillRect(px, py, 4, 3);
+    }
+    for (let i = 0; i < 36; i++) {
+      const px = -4 * T + ((i * 61) % (8 * T - 8));
+      const py = 2 * T + 6 + ((i * 29) % (T - 12));
+      ctx.fillRect(px, py, 4, 3);
+    }
+    // Tepi batu jalan
+    ctx.fillStyle = '#b7a67f';
+    ctx.fillRect(-T - 3, 0, 3, 6 * T);
+    ctx.fillRect(T, 0, 3, 6 * T);
+    ctx.fillRect(-4 * T, 2 * T - 3, 8 * T, 3);
+    ctx.fillRect(-4 * T, 3 * T, 8 * T, 3);
+    // Hamparan bunga pastel berpola di kuadran taman
+    const colors = ['#f9c5d5', '#cdb4f6', '#fff3b0', '#ffffff', '#f26b8a'];
+    const quads = [[-4 * T + 10, 10], [T + 12, 10], [-4 * T + 10, 3 * T + 12], [T + 12, 3 * T + 12]];
+    let n = 0;
+    for (const [qx, qy] of quads) {
+      for (let row = 0; row < 4; row++) {
+        for (let col = 0; col < 6; col++) {
+          const fx = qx + col * 22 + (row % 2) * 10;
+          const fy = qy + row * 20;
+          ctx.fillStyle = '#3e7d46';
+          ctx.fillRect(fx + 2, fy + 4, 2, 4);
+          ctx.fillStyle = colors[n % colors.length];
+          ctx.fillRect(fx, fy, 7, 5);
+          ctx.fillStyle = '#fff6b3';
+          ctx.fillRect(fx + 2, fy + 1, 3, 3);
+          n++;
+        }
+      }
+    }
+    // Bingkai batu keliling taman
+    ctx.fillStyle = '#9aa3ab';
+    ctx.fillRect(-4 * T, -3, 8 * T, 4);
+    ctx.fillRect(-4 * T, 6 * T - 1, 8 * T, 4);
+    ctx.fillRect(-4 * T - 2, 0, 4, 6 * T);
+    ctx.fillRect(4 * T - 2, 0, 4, 6 * T);
+    ctx.restore();
+  }
+
+  // Pagar tanaman bulat berbunga untuk batas Taman Penempa.
+  function drawGardenHedge(prop, time) {
+    ctx.save();
+    ctx.translate(Math.round(prop.x), Math.round(prop.y));
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+    ctx.fillRect(-17, 6, 34, 7);
+    ctx.fillStyle = '#2f6b38';
+    ctx.fillRect(-17, -12, 34, 20);
+    ctx.fillRect(-13, -17, 26, 8);
+    ctx.fillStyle = '#3e8a49';
+    ctx.fillRect(-14, -15, 28, 12);
+    ctx.fillRect(-9, -19, 18, 6);
+    ctx.fillStyle = '#57ab62';
+    ctx.fillRect(-11, -16, 9, 5);
+    ctx.fillRect(3, -13, 8, 5);
+    const dots = [[-12, -8], [-3, -14], [7, -9], [12, -4], [-7, -3]];
+    const colors = ['#f9c5d5', '#fff3b0', '#ffffff', '#f26b8a', '#cdb4f6'];
+    dots.forEach(([dx, dy], i) => {
+      ctx.fillStyle = colors[(i + Math.floor(prop.x / 48)) % colors.length];
+      ctx.fillRect(dx, dy, 4, 4);
+    });
+    ctx.restore();
+  }
+
+  // Air mancur batu kecil beranimasi di tengah Taman Penempa.
+  function drawGardenFountain(prop, time) {
+    ctx.save();
+    ctx.translate(Math.round(prop.x), Math.round(prop.y));
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.30)';
+    ctx.fillRect(-40, 14, 80, 12);
+    // Bak batu
+    ctx.fillStyle = '#7f878f';
+    ctx.fillRect(-42, -6, 84, 24);
+    ctx.fillRect(-36, -12, 72, 8);
+    ctx.fillStyle = '#9ba3ab';
+    ctx.fillRect(-42, -6, 84, 5);
+    ctx.fillRect(-36, -12, 72, 4);
+    // Air
+    ctx.fillStyle = '#3b92cf';
+    ctx.fillRect(-34, -9, 68, 10);
+    const sparkle = Math.floor(time * 3) % 3;
+    ctx.fillStyle = '#aee3ff';
+    ctx.fillRect(-26 + sparkle * 9, -7, 12, 3);
+    ctx.fillRect(8 - sparkle * 7, -4, 10, 3);
+    // Tiang tengah + mangkuk atas
+    ctx.fillStyle = '#747c85';
+    ctx.fillRect(-5, -30, 10, 22);
+    ctx.fillStyle = '#9ba3ab';
+    ctx.fillRect(-16, -36, 32, 7);
+    ctx.fillStyle = '#3b92cf';
+    ctx.fillRect(-13, -38, 26, 4);
+    // Semburan air
+    ctx.fillStyle = '#cdefff';
+    const drop = Math.floor(time * 6) % 4;
+    ctx.fillRect(-2, -50 + drop, 4, 10);
+    for (const sx of [-14, -8, 8, 14]) {
+      ctx.fillRect(sx, -42 + ((drop + Math.abs(sx)) % 5), 3, 6);
+    }
+    ctx.restore();
+  }
+
+  // Bangku kayu taman.
+  function drawGardenBench(prop, time) {
+    ctx.save();
+    ctx.translate(Math.round(prop.x), Math.round(prop.y));
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+    ctx.fillRect(-26, 8, 52, 7);
+    ctx.fillStyle = '#4a3520';
+    ctx.fillRect(-22, 2, 5, 10);
+    ctx.fillRect(17, 2, 5, 10);
+    ctx.fillStyle = '#8a5a33';
+    ctx.fillRect(-27, -4, 54, 6);
+    ctx.fillStyle = '#a36c40';
+    ctx.fillRect(-27, -4, 54, 2);
+    ctx.fillStyle = '#8a5a33';
+    ctx.fillRect(-27, -16, 54, 5);
+    ctx.fillRect(-27, -9, 54, 4);
+    ctx.fillStyle = '#4a3520';
+    ctx.fillRect(-24, -16, 4, 13);
+    ctx.fillRect(20, -16, 4, 13);
+    ctx.restore();
+  }
+
+  // Semak topiari bulat di pot batu, sudut-sudut Taman Penempa.
+  function drawGardenTopiary(prop, time) {
+    ctx.save();
+    ctx.translate(Math.round(prop.x), Math.round(prop.y));
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+    ctx.fillRect(-15, 10, 30, 7);
+    ctx.fillStyle = '#8a5a33';
+    ctx.fillRect(-11, 2, 22, 11);
+    ctx.fillStyle = '#a36c40';
+    ctx.fillRect(-13, 0, 26, 4);
+    ctx.fillStyle = '#2f6b38';
+    ctx.fillRect(-16, -24, 32, 24);
+    ctx.fillRect(-12, -30, 24, 8);
+    ctx.fillStyle = '#3e8a49';
+    ctx.fillRect(-13, -27, 26, 16);
+    ctx.fillStyle = '#57ab62';
+    ctx.fillRect(-9, -26, 10, 6);
+    ctx.fillStyle = '#f9c5d5';
+    ctx.fillRect(-11, -18, 4, 4);
+    ctx.fillRect(7, -21, 4, 4);
+    ctx.fillStyle = '#fff3b0';
+    ctx.fillRect(-2, -12, 4, 4);
+    ctx.restore();
+  }
+
+  // Gerbang lengkung berbunga di pintu masuk selatan Taman Penempa.
+  function drawGardenArch(prop, time) {
+    ctx.save();
+    ctx.translate(Math.round(prop.x), Math.round(prop.y));
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+    ctx.fillRect(-52, 4, 14, 6);
+    ctx.fillRect(38, 4, 14, 6);
+    // Tiang kayu
+    ctx.fillStyle = '#6b4423';
+    ctx.fillRect(-48, -64, 8, 68);
+    ctx.fillRect(40, -64, 8, 68);
+    ctx.fillStyle = '#8a5a33';
+    ctx.fillRect(-48, -64, 3, 68);
+    ctx.fillRect(40, -64, 3, 68);
+    // Lengkung atas bertingkat
+    ctx.fillStyle = '#6b4423';
+    ctx.fillRect(-52, -70, 104, 8);
+    ctx.fillRect(-38, -78, 76, 8);
+    ctx.fillRect(-20, -84, 40, 7);
+    // Sulur daun + bunga gantung
+    const sway = Math.round(Math.sin(time * 2) * 2);
+    ctx.fillStyle = '#3e8a49';
+    for (let x = -50; x <= 46; x += 12) {
+      ctx.fillRect(x, -74 - (Math.abs(x) < 22 ? 8 : 0), 10, 7);
+    }
+    for (let x = -46; x <= 42; x += 16) {
+      ctx.fillRect(x + sway, -62, 3, 9);
+    }
+    const colors = ['#f9c5d5', '#f26b8a', '#fff3b0', '#cdb4f6'];
+    for (let i = 0; i < 8; i++) {
+      ctx.fillStyle = colors[i % colors.length];
+      ctx.fillRect(-48 + i * 13, -72 - (i > 1 && i < 6 ? 8 : 0), 6, 6);
+      ctx.fillRect(-44 + i * 13 + sway, -54, 5, 5);
+    }
+    ctx.restore();
+  }
+
   function drawDragonArena(prop, time) {
     ctx.save();
     ctx.translate(Math.round(prop.x), Math.round(prop.y));
@@ -1930,6 +2141,30 @@
     }
     if (prop.type === 'elfMushroom') {
       drawElfMushroom(prop, time);
+      return;
+    }
+    if (prop.type === 'forgeGardenGround') {
+      drawForgeGardenGround(prop, time);
+      return;
+    }
+    if (prop.type === 'gardenHedge') {
+      drawGardenHedge(prop, time);
+      return;
+    }
+    if (prop.type === 'gardenFountain') {
+      drawGardenFountain(prop, time);
+      return;
+    }
+    if (prop.type === 'gardenBench') {
+      drawGardenBench(prop, time);
+      return;
+    }
+    if (prop.type === 'gardenTopiary') {
+      drawGardenTopiary(prop, time);
+      return;
+    }
+    if (prop.type === 'gardenArch') {
+      drawGardenArch(prop, time);
       return;
     }
     if (prop.type === 'dragonArena') {
