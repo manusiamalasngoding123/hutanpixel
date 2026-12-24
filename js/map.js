@@ -311,7 +311,7 @@ const WorldMap = (() => {
     props.push({ type: 'gardenBench', x: 8.5 * TILE_SIZE, y: 5.6 * TILE_SIZE, solid: true, colR: 16 });
 
     // Lentera emas di sepanjang jalan tegak.
-    for (const [c, r] of [[6.3, 2.6], [7.7, 2.6], [6.3, 7.4], [7.7, 7.4]]) {
+    for (const [c, r] of [[6.3, 2.6], [7.7, 2.6], [6.3, 6.85], [7.7, 6.85]]) {
       props.push({ type: 'elfLantern', x: c * TILE_SIZE, y: r * TILE_SIZE, solid: false });
     }
 
@@ -321,51 +321,88 @@ const WorldMap = (() => {
     }
 
     // Semak topiari bulat di empat sudut dalam taman.
-    for (const [c, r] of [[3.6, 2.6], [10.4, 2.6], [3.6, 7.4], [10.4, 7.4]]) {
+    for (const [c, r] of [[3.6, 2.6], [10.4, 2.6], [3.6, 6.8], [10.4, 6.8]]) {
       props.push({ type: 'gardenTopiary', x: c * TILE_SIZE, y: r * TILE_SIZE, solid: true, colR: 14 });
     }
 
-    // Pagar tanaman mengelilingi taman, dengan celah pintu masuk di
-    // sisi selatan (menghadap Rumah Penempa Besi) selebar jalan tegak.
+    // Pagar tanaman mengelilingi taman dengan DUA pintu masuk lebar:
+    // (1) selatan menghadap Rumah Penempa Besi, (2) timur searah jalan
+    // mendatar taman. Pagar selatan digeser ke utara (y=7,25) dan celah
+    // gerbangnya dilebarkan agar lorong antara pagar dan lingkaran
+    // collision rumah penempa (colR 56 di y=9,8) lega dilewati pemain
+    // (radius collision 12): sebelumnya pagar di y=7,85 nyaris menyentuh
+    // lingkaran rumah sehingga taman praktis tidak bisa dimasuki.
     const hedge = (c, r) =>
       props.push({ type: 'gardenHedge', x: c * TILE_SIZE, y: r * TILE_SIZE, solid: true, colR: 14 });
     for (let c = 3.3; c <= 10.71; c += 0.8) hedge(c, 2.15); // sisi utara
-    for (let r = 2.9; r <= 7.11; r += 0.8) { hedge(3.15, r); hedge(10.85, r); } // barat & timur
-    for (let c = 3.3; c <= 5.51; c += 0.8) hedge(c, 7.85); // selatan kiri pintu
-    for (let c = 8.5; c <= 10.71; c += 0.8) hedge(c, 7.85); // selatan kanan pintu
+    for (let r = 2.9; r <= 6.91; r += 0.8) hedge(3.15, r); // sisi barat
+    // Sisi timur dengan celah pintu masuk lebar di baris jalan mendatar.
+    for (const r of [2.9, 3.7, 5.7, 6.5]) hedge(10.85, r);
+    for (let c = 3.3; c <= 4.91; c += 0.8) hedge(c, 7.25); // selatan kiri gerbang
+    for (let c = 9.3; c <= 10.71; c += 0.8) hedge(c, 7.25); // selatan kanan gerbang
 
-    // Gerbang lengkung berbunga di pintu masuk selatan (bisa dilewati).
-    props.push({ type: 'gardenArch', x: 7 * TILE_SIZE, y: 7.9 * TILE_SIZE, solid: false });
+    // Gerbang lengkung berbunga di kedua pintu masuk (bisa dilewati).
+    props.push({ type: 'gardenArch', x: 7 * TILE_SIZE, y: 7.35 * TILE_SIZE, solid: false });
+    props.push({ type: 'gardenArch', x: 10.85 * TILE_SIZE, y: 4.7 * TILE_SIZE, solid: false, rot: Math.PI / 2 });
 
-    // --- Sarang Naga: lahan kosong di KIRI Kuil Api Naga (kuil di x=18,0
-    // y=22,8), di dalam zona arena naga yang memang dikosongkan
-    // (kolom 12-17 baris 19-24). Sarang hanya memakai sisi barat zona itu
-    // (sekitar kolom 12-14,5 baris 19,5-23,5), di sebelah arena latihan
-    // yang sudah ada; area lain tidak disentuh. ---
-    // Sarang jerami + telur naga bercahaya (bisa dilewati di tepinya).
-    props.push({ type: 'dragonNest', x: 13.3 * TILE_SIZE, y: 21.6 * TILE_SIZE, solid: true, colR: 34 });
-    // Lingkaran batu kecil mengelilingi sarang, celah masuk di sisi timur.
-    for (let i = 0; i < 10; i++) {
-      const a = (Math.PI * 2 * i) / 10;
-      if (Math.cos(a) > 0.75) continue; // celah pintu masuk dari arena
+    // --- Kawasan Naga: SELURUH lahan kosong di KIRI Kuil Api Naga
+    // (kuil di x=18,0 y=22,8), yaitu zona yang memang dikosongkan
+    // kolom 12-17 baris 19-24. Batas aman: alas kawasan kolom 12,0-17,2
+    // baris 19,0-24,6; prop solid dijauhkan dari kuil, runestone
+    // (15,0/20,0), arena latihan (15,2/22,2), dan rumah NPC Tohru
+    // (15,8/21,7) agar karakter dan NPC tetap bisa berkeliling lega.
+    // Area di luar lahan kiri kuil tidak disentuh. ---
+    // Jalan batu kawasan: tegak di kolom 14 + mendatar di baris 21.
+    fillRect(14, 19, 1, 6, T_STONE);
+    fillRect(12, 21, 6, 1, T_STONE);
+    // Alas tanah basal khas naga menutupi seluruh lahan.
+    props.push({ type: 'dragonGround', x: 14.6 * TILE_SIZE, y: 19 * TILE_SIZE, solid: false });
+
+    // Tiga sarang telur naga: barat laut, barat daya, tenggara.
+    const nests = [[13.0, 20.1], [13.0, 23.5], [16.1, 23.8]];
+    for (const [c, r] of nests) {
+      props.push({ type: 'dragonNest', x: c * TILE_SIZE, y: r * TILE_SIZE, solid: true, colR: 30 });
+      // Lingkaran batu kecil mengelilingi tiap sarang, celah menghadap jalan.
+      for (let i = 0; i < 10; i++) {
+        const a = (Math.PI * 2 * i) / 10;
+        if (c < 14 ? Math.cos(a) > 0.75 : Math.cos(a) < -0.75) continue;
+        props.push({
+          type: 'rock',
+          x: (c + Math.cos(a) * 1.15) * TILE_SIZE,
+          y: (r + Math.sin(a) * 0.85) * TILE_SIZE,
+          solid: true,
+          colR: 11,
+        });
+      }
+    }
+
+    // Lingkaran batu besar area berkumpul mengelilingi arena latihan,
+    // dengan celah lebar di empat arah mata angin.
+    for (let i = 0; i < 16; i++) {
+      const a = (Math.PI * 2 * i) / 16;
+      if (Math.abs(Math.cos(a)) > 0.92 || Math.abs(Math.sin(a)) > 0.92) continue;
       props.push({
         type: 'rock',
-        x: (13.3 + Math.cos(a) * 1.45) * TILE_SIZE,
-        y: (21.6 + Math.sin(a) * 1.15) * TILE_SIZE,
+        x: (15.2 + Math.cos(a) * 2.35) * TILE_SIZE,
+        y: (22.2 + Math.sin(a) * 1.75) * TILE_SIZE,
         solid: true,
-        colR: 13,
+        colR: 12,
       });
     }
-    // Obor api di empat sisi sarang.
-    for (const [c, r] of [[12.2, 20.4], [14.4, 20.4], [12.2, 22.8], [14.4, 22.8]]) {
+
+    // Obor api di sepanjang jalan batu dan sudut kawasan.
+    for (const [c, r] of [[13.65, 19.45], [14.65, 19.45], [13.65, 24.25], [14.65, 24.25],
+                          [12.35, 20.65], [12.35, 21.85], [16.75, 20.65], [15.35, 24.3]]) {
       props.push({ type: 'dragonTorch', x: c * TILE_SIZE, y: r * TILE_SIZE, solid: true, colR: 10 });
     }
-    // Kristal ungu bercahaya di sudut utara dan selatan lahan.
-    for (const [c, r] of [[12.5, 19.7], [14.1, 19.7], [13.3, 23.4]]) {
+
+    // Kristal ungu bercahaya di sudut-sudut kawasan.
+    for (const [c, r] of [[12.45, 19.5], [16.8, 19.5], [12.45, 24.25], [16.9, 24.35], [14.15, 22.9]]) {
       props.push({ type: 'dragonCrystal', x: c * TILE_SIZE, y: r * TILE_SIZE, solid: true, colR: 12 });
     }
-    // Papan nama sarang di dekat celah masuk.
-    props.push({ type: 'dragonNestSign', x: 14.7 * TILE_SIZE, y: 23.1 * TILE_SIZE, solid: true, colR: 10 });
+
+    // Papan nama kawasan di pintu masuk timur (dari jalan/kuil).
+    props.push({ type: 'dragonNestSign', x: 16.85 * TILE_SIZE, y: 21.75 * TILE_SIZE, solid: true, colR: 10 });
   }
 
   buildWorld();

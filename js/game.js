@@ -2058,6 +2058,7 @@
   function drawGardenArch(prop, time) {
     ctx.save();
     ctx.translate(Math.round(prop.x), Math.round(prop.y));
+    if (prop.rot) ctx.rotate(prop.rot);
     ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
     ctx.fillRect(-52, 4, 14, 6);
     ctx.fillRect(38, 4, 14, 6);
@@ -2092,6 +2093,54 @@
   }
 
   // --- Sarang Naga (lahan kosong di kiri Kuil Api Naga) ---
+
+  // Alas tanah basal Kawasan Naga: menutupi seluruh lahan kiri kuil
+  // (kolom 12,0-17,2 baris 19,0-24,6), retakan lava bercahaya, dan
+  // jalan batu salib di kolom 14 / baris 21.
+  function drawDragonGround(prop, time) {
+    ctx.save();
+    ctx.translate(Math.round(prop.x), Math.round(prop.y));
+    const T = 48;
+    const x0 = -2.6 * T, w = 5.2 * T, h = 5.6 * T;
+    for (let r = 0; r < 6; r++) {
+      for (let c = 0; c < 6; c++) {
+        ctx.fillStyle = (r + c) % 2 === 0 ? '#4b3a36' : '#44332f';
+        ctx.fillRect(x0 + c * T, r * T, T, Math.min(T, h - r * T));
+      }
+    }
+    // Bercak abu dan batu kecil
+    for (let i = 0; i < 46; i++) {
+      const px = x0 + ((i * 53) % Math.floor(w - 12));
+      const py = (i * 71) % Math.floor(h - 10);
+      ctx.fillStyle = i % 3 === 0 ? '#5d4a42' : '#382a26';
+      ctx.fillRect(px, py, 9, 5);
+    }
+    // Retakan lava bercahaya berdenyut
+    const glow = 0.55 + Math.sin(time * 3) * 0.2;
+    ctx.fillStyle = `rgba(255, 92, 31, ${glow})`;
+    for (let i = 0; i < 14; i++) {
+      const px = x0 + 14 + ((i * 67) % Math.floor(w - 40));
+      const py = 12 + ((i * 83) % Math.floor(h - 30));
+      ctx.fillRect(px, py, 22, 3);
+      ctx.fillRect(px + 8, py + 3, 3, 10);
+    }
+    // Jalan batu salib
+    ctx.fillStyle = '#8a7a68';
+    ctx.fillRect(-0.6 * T, 0, T, h);
+    ctx.fillRect(x0, 2 * T, w, T);
+    ctx.fillStyle = '#776652';
+    for (let i = 0; i < 30; i++) {
+      ctx.fillRect(-0.6 * T + 5 + ((i * 29) % 36), (i * 43) % Math.floor(h - 8), 6, 4);
+      ctx.fillRect(x0 + ((i * 61) % Math.floor(w - 10)), 2 * T + 6 + ((i * 17) % 34), 6, 4);
+    }
+    // Bingkai batu keliling kawasan
+    ctx.fillStyle = '#6e5a4e';
+    ctx.fillRect(x0, -3, w, 4);
+    ctx.fillRect(x0, h - 1, w, 4);
+    ctx.fillRect(x0 - 2, 0, 4, h);
+    ctx.fillRect(x0 + w - 2, 0, 4, h);
+    ctx.restore();
+  }
 
   // Sarang jerami besar dengan tiga telur naga bercahaya.
   function drawDragonNest(prop, time) {
@@ -2182,16 +2231,16 @@
     ctx.fillStyle = '#4a3520';
     ctx.fillRect(-3, -8, 6, 20);
     ctx.fillStyle = '#3b2110';
-    ctx.fillRect(-42, -30, 84, 24);
+    ctx.fillRect(-52, -30, 104, 24);
     ctx.fillStyle = '#522e17';
-    ctx.fillRect(-39, -27, 78, 18);
+    ctx.fillRect(-49, -27, 98, 18);
     ctx.strokeStyle = '#ff9f43';
     ctx.lineWidth = 2;
-    ctx.strokeRect(-41, -29, 82, 22);
+    ctx.strokeRect(-51, -29, 102, 22);
     ctx.textAlign = 'center';
     ctx.font = 'bold 15px VT323, monospace';
     ctx.fillStyle = '#ffd166';
-    ctx.fillText('SARANG NAGA', 0, -14);
+    ctx.fillText('KAWASAN NAGA', 0, -14);
     ctx.restore();
   }
 
@@ -2269,6 +2318,10 @@
     }
     if (prop.type === 'gardenArch') {
       drawGardenArch(prop, time);
+      return;
+    }
+    if (prop.type === 'dragonGround') {
+      drawDragonGround(prop, time);
       return;
     }
     if (prop.type === 'dragonNest') {
