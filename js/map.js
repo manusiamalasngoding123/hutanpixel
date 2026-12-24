@@ -422,6 +422,10 @@ const WorldMap = (() => {
     if (x - radius < TILE_SIZE * 1.2 || x + radius > WIDTH - TILE_SIZE * 1.2) return true;
     if (y - radius < TILE_SIZE * 1.2 || y + radius > HEIGHT - TILE_SIZE * 1.2) return true;
 
+    // Air selalu solid untuk pemain dan NPC: titik pusat di tile air
+    // langsung terblokir, berapa pun radius collision yang dipakai.
+    if (tiles[Math.floor(y / TILE_SIZE)]?.[Math.floor(x / TILE_SIZE)] === T_WATER) return true;
+
     // Check water tiles at 4 corners of hitbox
     const points = [
       [x - radius, y - radius],

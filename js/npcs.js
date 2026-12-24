@@ -330,7 +330,7 @@ const NPCSystem = (() => {
       name: 'Felix',
       race: 'catfolk',
       title: 'Ksatria Penyembuh • Re:Zero',
-      homeX: 26.5 * T,
+      homeX: 27.6 * T,
       homeY: 14.2 * T,
       wanderRadius: 5 * T,
       speed: 70,
@@ -460,11 +460,31 @@ const NPCSystem = (() => {
     },
   ];
 
-  // Runtime NPC instances
-  const npcs = NPC_CONFIGS.map((cfg) => ({
+  // Titik tujuan NPC tidak boleh di air/terblokir: cari titik darat
+  // terdekat yang bisa dilewati (radius collision NPC 12).
+  function nearestWalkable(x, y) {
+    if (!WorldMap.isBlocked(x, y, 12)) return { x, y };
+    for (let r = 12; r <= T * 3; r += 12) {
+      for (let i = 0; i < 16; i++) {
+        const a = (Math.PI * 2 * i) / 16;
+        const nx = x + Math.cos(a) * r;
+        const ny = y + Math.sin(a) * r;
+        if (!WorldMap.isBlocked(nx, ny, 12)) return { x: nx, y: ny };
+      }
+    }
+    return { x, y };
+  }
+
+  // Runtime NPC instances (spawn disanitasi agar tidak ada NPC yang
+  // mulai di dalam air bila titik rumahnya kelak berubah).
+  const npcs = NPC_CONFIGS.map((cfg) => {
+    const home = nearestWalkable(cfg.homeX, cfg.homeY);
+    return {
     ...cfg,
-    x: cfg.homeX,
-    y: cfg.homeY,
+    homeX: home.x,
+    homeY: home.y,
+    x: home.x,
+    y: home.y,
     dir: 'down',
     vx: 0,
     vy: 0,
@@ -479,8 +499,8 @@ const NPCSystem = (() => {
     fishingAskCooldown: 2 + Math.random() * 4,
     roamMode: 'local', // 'local' | 'explore' | 'return' | 'gotoNpc' | 'followPlayer'
     roamTimer: 8 + Math.random() * 14,
-    targetX: cfg.homeX,
-    targetY: cfg.homeY,
+    targetX: home.x,
+    targetY: home.y,
     targetNpcId: null,
     speedBoostTimer: 0,
     followTimer: 0,
@@ -500,7 +520,8 @@ const NPCSystem = (() => {
     isBlinking: false,
     emote: '',
     emoteTimer: 0,
-  }));
+    };
+  });
 
   // Spontaneous comments when player walks near with fish / after fishing (NO E/Space needed!)
   const FISHING_PROACTIVE_LINES = {
@@ -820,10 +841,11 @@ const NPCSystem = (() => {
   }
 
   function commandNpcToSpot(npc, x, y, fast = false, bubble = '') {
+    const spot = nearestWalkable(x, y);
     npc.roamMode = 'explore';
     npc.targetNpcId = null;
-    npc.targetX = x;
-    npc.targetY = y;
+    npc.targetX = spot.x;
+    npc.targetY = spot.y;
     npc.roamTimer = 26;
     npc.speedBoostTimer = fast ? 14 : 4;
     npc.followTimer = 0;
@@ -891,7 +913,9 @@ const NPCSystem = (() => {
     // Local stroll or obstacle detour: pick a random unblocked direction
     const open = dirs.filter((d) => !WorldMap.isBlocked(npc.x + d.vx * 26, npc.y + d.vy * 26, 13));
     if (open.length > 0) return open[Math.floor(Math.random() * open.length)];
-    return dirs[Math.floor(Math.random() * dirs.length)];
+    // Semua arah terblokir (mis. tepi air): diam di tempat, jangan
+    // memilih arah acak yang menabrak air/rintangan.
+    return { dir: npc.dir, vx: 0, vy: 0 };
   }
 
   function update(dt, player, activeDialogueNpc) {
@@ -1005,8 +1029,12 @@ const NPCSystem = (() => {
           // Go explore another zone in the forest!
           const dest = FOREST_DESTINATIONS[Math.floor(Math.random() * FOREST_DESTINATIONS.length)];
           npc.roamMode = 'explore';
-          npc.targetX = dest.x + (Math.random() - 0.5) * 90;
-          npc.targetY = dest.y + (Math.random() - 0.5) * 90;
+          const spot = nearestWalkable(
+            dest.x + (Math.random() - 0.5) * 90,
+            dest.y + (Math.random() - 0.5) * 90
+          );
+          npc.targetX = spot.x;
+          npc.targetY = spot.y;
           npc.roamTimer = 18 + Math.random() * 16;
         } else if (npc.roamMode === 'explore') {
           // After exploring, head back home to their zone!
