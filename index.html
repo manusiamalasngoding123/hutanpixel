@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ARJUNA PIXEL — Muhamad Rafli Arjuna Pratama Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=16" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top HUD Bar -->
+    <header id="top-hud">
+      <div class="hud-brand">
+        <span class="brand-icon">⚒️</span>
+        <div>
+          <h1>ARJUNA PIXEL</h1>
+          <p class="subtitle">Muhamad Rafli Arjuna Pratama • Portfolio</p>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <div class="hud-pill" id="zone-indicator" title="Lokasi saat ini">
+          <span class="dot"></span>
+          <span id="zone-name">Alun-Alun Hutan</span>
+        </div>
+
+        <div class="hud-pill" id="fish-bag" title="Jumlah ikan hasil pancingan">
+          Ikan: <strong id="fish-count">0</strong>
+        </div>
+
+        <select id="player-race-select" class="pixel-btn" title="Ganti Karaktermu">
+          <option value="human:himmel">Kamu: Himmel (Human)</option>
+          <option value="human:fern">Kamu: Fern (Human)</option>
+          <option value="elf:frieren">Kamu: Frieren (Elf)</option>
+          <option value="elf:marcille">Kamu: Marcille (Elf)</option>
+          <option value="dwarf:senshi">Kamu: Senshi (Kurcaci)</option>
+          <option value="dwarf:eisen">Kamu: Eisen (Kurcaci)</option>
+          <option value="catfolk:izutsumi">Kamu: Izutsumi (Kucing)</option>
+          <option value="catfolk:felix">Kamu: Felix (Kucing)</option>
+          <option value="dragonkin:tohru">Kamu: Tohru (Naga)</option>
+          <option value="dragonkin:kanna">Kamu: Kanna (Naga)</option>
+        </select>
+
+        <button id="btn-quick-cv" class="pixel-btn" title="Lihat Ringkasan Portofolio / CV Cepat">📄 CV Cepat</button>
+        <button id="btn-book" class="pixel-btn book-hud-btn" title="Buka Buku Proyek (atau masuk Rumah Penempa di Barat)">📖 Buku Proyek</button>
+        <button id="btn-zoom" class="pixel-btn" title="Atur Jarak Kamera (atau Scroll Mouse)">🔍 Jauh</button>
+        <button id="btn-time" class="pixel-btn" title="Ganti Siang / Sore / Malam">☀️ Siang</button>
+        <button id="btn-bgm" class="pixel-btn" title="Musik Latar RPG (BGM)">🎵 BGM</button>
+        <button id="btn-sound" class="pixel-btn" title="Suara 8-bit">🔊 SFX</button>
+        <button id="btn-roster" class="pixel-btn" title="Daftar NPC di Hutan">👥 Penduduk</button>
+      </div>
+    </header>
+
+    <!-- Main Game Viewport -->
+    <main id="game-wrapper">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Floating Interact Prompt -->
+      <div id="interact-hint" class="hidden">
+        Tekan <kbd>E</kbd> / <kbd>Spasi</kbd> untuk <span id="hint-npc-name">berinteraksi</span>
+      </div>
+
+      <!-- Fishing Mini-Game Bar -->
+      <div id="fishing-ui" class="hidden">
+        <div id="fishing-status">Menunggu ikan menyambar...</div>
+        <div class="fishing-track hidden" id="fishing-track">
+          <div class="fishing-zone" id="fishing-zone"></div>
+          <div class="fishing-cursor" id="fishing-cursor"></div>
+        </div>
+        <div class="fishing-sub">Tekan <kbd>Spasi</kbd> / <kbd>E</kbd> / Klik untuk menarik • <kbd>Esc</kbd> batal</div>
+      </div>
+
+      <!-- Catch / Activity Toast -->
+      <div id="activity-toast" class="hidden"></div>
+
+      <!-- Smooth Scene Transition Curtain (Enter/Exit Buildings) -->
+      <div id="scene-fade"></div>
+
+      <!-- Cinematic Animated Splash Intro (Plays First Before Selection) -->
+      <div id="splash-screen" role="status" aria-label="Memuat ARJUNA PIXEL">
+        <div class="splash-inner">
+          <div class="splash-emblem">⚒️</div>
+          <h1 class="splash-logo">ARJUNA PIXEL</h1>
+          <p class="splash-author">MUHAMAD RAFLI ARJUNA PRATAMA</p>
+          <div class="splash-bar-wrap">
+            <div class="splash-bar-fill"></div>
+          </div>
+          <p class="splash-tip">Memuat Dunia Hutan Fantasi... • Klik untuk lewati</p>
+        </div>
+      </div>
+
+      <!-- Welcome / Title Screen: ARJUNA PIXEL (Appears After Splash) -->
+      <div id="welcome-screen" class="waiting-splash" role="dialog" aria-modal="true" aria-label="Selamat Datang di ARJUNA PIXEL">
+        <div class="welcome-card">
+          <div class="welcome-kicker">INTERACTIVE 2D ANIME RPG PORTFOLIO</div>
+          <h2 class="welcome-title">ARJUNA PIXEL</h2>
+          <p class="welcome-name">Muhamad Rafli Arjuna Pratama</p>
+          <p class="welcome-role">Programmer • Robotics Engineer • Founder Kelas Techno</p>
+          <p class="welcome-desc">
+            Jelajahi dunia hutan pixel 2D untuk mengenal profil, karya proyek, keahlian, dan kontak saya secara interaktif — atau langsung buka ringkasan portofolio cepat!
+          </p>
+          <div class="welcome-map-pills">
+            <span>⚒️ Barat: Profile</span>
+            <span>🌿 Utara: Proyek</span>
+            <span>🐾 Timur: Skill</span>
+            <span>🔥 Selatan: Kontak</span>
+          </div>
+          <div class="welcome-actions">
+            <button id="btn-start-rpg" class="welcome-btn primary">▶ Jelajahi Dunia RPG</button>
+            <button id="btn-open-quick-cv" class="welcome-btn secondary">📄 Lihat Portofolio Cepat</button>
+          </div>
+          <p class="welcome-hint">Kontrol: WASD / Panah untuk jalan • E / Spasi / Klik untuk interaksi</p>
+        </div>
+      </div>
+
+      <!-- Quick Portfolio / CV Modal (For Busy HR & Recruiters) -->
+      <div id="quick-cv-modal" class="rpg-modal hidden" role="dialog" aria-modal="true" aria-label="Portofolio Cepat Muhamad Rafli Arjuna Pratama">
+        <div class="rpg-modal-card quick-cv-card">
+          <div class="rpg-modal-head">
+            <div>
+              <span class="rpg-kicker">ARJUNA PIXEL • MODE PORTOFOLIO CEPAT</span>
+              <h2>Muhamad Rafli Arjuna Pratama</h2>
+              <p class="quick-cv-sub">Programmer • Robotics Engineer • Founder Kelas Techno • Tangerang, Banten</p>
+            </div>
+            <button id="quick-cv-close" class="close-x" title="Tutup (Esc)">✕</button>
+          </div>
+          <div id="quick-cv-body" class="quick-cv-body"></div>
+          <div class="quick-cv-footer">
+            <button id="quick-cv-open-book" class="pixel-btn book-hud-btn">📖 Buka Buku Proyek 3D</button>
+            <button id="quick-cv-enter-rpg" class="pixel-btn">▶ Masuk &amp; Jelajahi Dunia RPG</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Open Book Modal (Fade Page-Turn Portfolio) -->
+      <div id="project-book-modal" class="hidden" role="dialog" aria-modal="true" aria-label="Buku Proyek Muhamad Rafli Arjuna Pratama">
+        <div class="book-shell">
+          <button id="book-close" class="book-close-btn" title="Tutup Buku (Esc)">✕</button>
+          <div class="book-cover">
+            <div class="book-spine"></div>
+            <div id="book-spread" class="book-spread">
+              <article id="book-page-left" class="book-page left"></article>
+              <article id="book-page-right" class="book-page right"></article>
+            </div>
+            <!-- 3D Turning Paper Leaf Overlay -->
+            <div id="book-flip-leaf" class="book-flip-leaf hidden" aria-hidden="true">
+              <div id="flip-face-front" class="flip-face front book-page"></div>
+              <div id="flip-face-back" class="flip-face back book-page"></div>
+            </div>
+          </div>
+          <footer class="book-nav">
+            <button id="book-prev" class="book-nav-btn">◄ Sebelumnya</button>
+            <div class="book-nav-center">
+              <div id="book-dots" class="book-dots"></div>
+              <span id="book-page-counter" class="book-counter">Halaman 1 / 5</span>
+            </div>
+            <button id="book-next" class="book-nav-btn">Berikutnya ►</button>
+          </footer>
+        </div>
+      </div>
+
+      <!-- Skills & Experience Modal (Gubuk Catfolk — Timur) -->
+      <div id="skills-modal" class="rpg-modal hidden" role="dialog" aria-modal="true" aria-label="Skill dan Pengalaman">
+        <div class="rpg-modal-card catfolk-theme">
+          <div class="rpg-modal-head">
+            <div>
+              <span class="rpg-kicker">GUBUK CATFOLK • TIMUR</span>
+              <h2>Skill Tree & Pengalaman — Muhamad Rafli Arjuna Pratama</h2>
+            </div>
+            <button id="skills-close" class="close-x" title="Tutup (Esc)">✕</button>
+          </div>
+          <div class="rpg-modal-grid">
+            <div class="rpg-col">
+              <h3>✦ Keahlian Teknis</h3>
+              <div id="skills-bars"></div>
+            </div>
+            <div class="rpg-col">
+              <h3>✦ Perjalanan & Pengalaman</h3>
+              <div id="skills-timeline"></div>
+            </div>
+          </div>
+          <div class="cert-section">
+            <h3>✦ Bukti Sertifikat (6) — Klik Gambar untuk Perbesar</h3>
+            <div id="skills-certs-gallery"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact & Collaboration Modal (Kuil Api Naga — Selatan) -->
+      <div id="contact-modal" class="rpg-modal hidden" role="dialog" aria-modal="true" aria-label="Kontak Muhamad Rafli Arjuna Pratama">
+        <div class="rpg-modal-card dragon-theme">
+          <div class="rpg-modal-head">
+            <div>
+              <span class="rpg-kicker">KUIL API NAGA • SELATAN</span>
+              <h2>Kontak & Kolaborasi — Muhamad Rafli Arjuna Pratama</h2>
+            </div>
+            <button id="contact-close" class="close-x" title="Tutup (Esc)">✕</button>
+          </div>
+          <div class="rpg-modal-grid">
+            <div class="rpg-col">
+              <h3>✦ Hubungi Langsung</h3>
+              <div id="contact-links" class="contact-grid"></div>
+            </div>
+            <div class="rpg-col">
+              <h3>✦ Kirim Pesan Singkat</h3>
+              <form id="contact-form" class="rpg-form">
+                <input id="cf-name" type="text" placeholder="Nama kamu..." required />
+                <textarea id="cf-msg" rows="4" placeholder="Tulis pesan, tawaran proyek, atau sapaan..." required></textarea>
+                <button type="submit" class="pixel-btn book-hud-btn">Kirim Pesan</button>
+                <p id="cf-status" class="cf-status"></p>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Certificate Fullscreen Lightbox Preview -->
+      <div id="cert-lightbox" class="cert-lightbox hidden" role="dialog" aria-modal="true" aria-label="Pratinjau Sertifikat">
+        <div class="cert-lb-shell">
+          <div class="cert-lb-head">
+            <div>
+              <h3 id="cert-lb-title">Sertifikat</h3>
+              <span id="cert-lb-sub"></span>
+            </div>
+            <button id="cert-lb-close" class="close-x" title="Tutup (Esc)">✕</button>
+          </div>
+          <div class="cert-lb-stage">
+            <button id="cert-lb-prev" class="cert-lb-nav" title="Sertifikat Sebelumnya (◄)">◄</button>
+            <img id="cert-lb-img" src="" alt="Bukti Sertifikat" />
+            <button id="cert-lb-next" class="cert-lb-nav" title="Sertifikat Berikutnya (►)">►</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Minimap Overlay -->
+      <div id="minimap-box" title="Peta Mini Hutan">
+        <canvas id="minimap-canvas" width="144" height="108"></canvas>
+        <div class="minimap-label">PETA RIMBA</div>
+      </div>
+
+      <!-- Controls Legend (Desktop) -->
+      <div id="controls-bar">
+        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>▲▼◄►</kbd> Jalan 4 Arah</span>
+        <span><kbd>E</kbd> / <kbd>Spasi</kbd> / Klik NPC: Bicara</span>
+        <span><kbd>Shift</kbd> Lari</span>
+      </div>
+
+      <!-- Mobile Touch Controls -->
+      <div id="mobile-controls" aria-label="Kontrol Sentuh">
+        <div class="dpad">
+          <button class="dpad-btn up" data-dir="up">▲</button>
+          <button class="dpad-btn left" data-dir="left">◄</button>
+          <button class="dpad-btn right" data-dir="right">►</button>
+          <button class="dpad-btn down" data-dir="down">▼</button>
+        </div>
+        <button id="mobile-interact" class="action-btn">💬 BICARA</button>
+      </div>
+
+      <!-- RPG Dialogue Box -->
+      <section id="dialogue-box" class="hidden" role="dialog" aria-live="polite">
+        <div class="dialogue-portrait-wrap">
+          <canvas id="portrait-canvas" width="144" height="144"></canvas>
+          <span id="dialogue-race-badge" class="race-badge">Elf</span>
+        </div>
+        <div class="dialogue-content">
+          <div class="dialogue-header">
+            <h2 id="dialogue-name">Lyra</h2>
+            <span id="dialogue-title" class="dialogue-role">Penjaga Pohon Tua</span>
+            <button id="dialogue-close" class="close-x" title="Tutup (Esc)">✕</button>
+          </div>
+          <p id="dialogue-text"></p>
+          <div id="dialogue-choices"></div>
+        </div>
+      </section>
+
+      <!-- NPC Roster Drawer -->
+      <aside id="roster-panel" class="hidden">
+        <div class="roster-header">
+          <h3>👥 Penduduk Rimba</h3>
+          <button id="roster-close" class="close-x">✕</button>
+        </div>
+        <p class="roster-tip">Klik nama NPC untuk melihat lokasi mereka atau langsung sapa saat dekat.</p>
+        <div id="roster-list"></div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="js/audio.js?v=3"></script>
+  <script src="js/sprites.js?v=13"></script>
+  <script src="js/map.js?v=15"></script>
+  <script src="js/projects-book.js?v=15"></script>
+  <script src="js/portfolio-panels.js?v=17"></script>
+  <script src="js/dialogues.js?v=9"></script>
+  <script src="js/npcs.js?v=12"></script>
+  <script src="js/game.js?v=17"></script>
+</body>
+</html>
