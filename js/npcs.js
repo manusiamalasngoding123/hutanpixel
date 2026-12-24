@@ -513,6 +513,9 @@ const NPCSystem = (() => {
     fishGiven: 0,
     activity: 'none',
     activityTimer: 0,
+    stuckTimer: 0,
+    lastCheckX: home.x,
+    lastCheckY: home.y,
     activityCooldown: 5 + Math.random() * 8,
     fishGiftQueue: [],
     fishGiftTargetId: null,
@@ -902,16 +905,21 @@ const NPCSystem = (() => {
         preferred.push(dy > 0 ? dirs[1] : dirs[0]);
         preferred.push(dx > 0 ? dirs[3] : dirs[2]);
       }
-      // Pick first unblocked preferred direction
+      // Pick first unblocked preferred direction (langkah pertama
+      // 3px dan probe 14px sama-sama harus bebas, agar NPC di batas
+      // lingkaran collision prop tidak mengulang arah yang macet)
       for (const d of preferred) {
-        if (!WorldMap.isBlocked(npc.x + d.vx * 28, npc.y + d.vy * 28, 13)) {
+        if (!WorldMap.isBlocked(npc.x + d.vx * 3, npc.y + d.vy * 3, 12) &&
+            !WorldMap.isBlocked(npc.x + d.vx * 14, npc.y + d.vy * 14, 12)) {
           return d;
         }
       }
     }
 
     // Local stroll or obstacle detour: pick a random unblocked direction
-    const open = dirs.filter((d) => !WorldMap.isBlocked(npc.x + d.vx * 26, npc.y + d.vy * 26, 13));
+    const open = dirs.filter((d) =>
+      !WorldMap.isBlocked(npc.x + d.vx * 3, npc.y + d.vy * 3, 12) &&
+      !WorldMap.isBlocked(npc.x + d.vx * 14, npc.y + d.vy * 14, 12));
     if (open.length > 0) return open[Math.floor(Math.random() * open.length)];
     // Semua arah terblokir (mis. tepi air): diam di tempat, jangan
     // memilih arah acak yang menabrak air/rintangan.
@@ -954,12 +962,48 @@ const NPCSystem = (() => {
 
       if (npc.speedBoostTimer > 0) npc.speedBoostTimer -= dt;
 
-      if (npc.id === 'senshi') {
-        npc.activity = WorldMap.findNearbyProp(npc.x, npc.y, 'stove', 82) ? 'cooking' : 'none';
-      } else if (npc.id === 'eisen') {
-        npc.activity = WorldMap.findNearbyProp(npc.x, npc.y, 'forgeStation', 82) ? 'forge' : 'none';
-      } else if (npc.id === 'tohru') {
-        npc.activity = WorldMap.findNearbyProp(npc.x, npc.y, 'dragonArena', 92) ? 'training' : 'none';
+      const workStation = {
+        senshi: ['cooking', 'stove', 82],
+        eisen: ['forge', 'forgeStation', 82],
+        tohru: ['training', 'dragonArena', 92],
+      }[npc.id];
+      if (workStation) {
+        const [workName, propType, propRange] = workStation;
+        if (npc.activity === workName) {
+          // Bekerja beberapa saat, lalu istirahat jalan-jalan.
+          npc.activityTimer -= dt;
+          if (npc.activityTimer <= 0) {
+            npc.activity = 'none';
+            npc.activityCooldown = 14 + Math.random() * 10;
+            npc.roamMode = 'local';
+            npc.roamTimer = Math.max(npc.roamTimer, 16);
+            const spot = nearestWalkable(
+              npc.homeX + (Math.random() - 0.5) * npc.wanderRadius,
+              npc.homeY + (Math.random() - 0.5) * npc.wanderRadius
+            );
+            npc.targetX = spot.x;
+            npc.targetY = spot.y;
+            npc.state = 'idle';
+            npc.stateTimer = 0.1;
+          }
+        } else {
+          npc.activityCooldown -= dt;
+          if (npc.activityCooldown <= 0) {
+            if (WorldMap.findNearbyProp(npc.x, npc.y, propType, propRange)) {
+              npc.activity = workName;
+              npc.activityTimer = 8 + Math.random() * 6;
+            } else if (npc.roamMode === 'local') {
+              // Sudah cukup jalan-jalan: kembali ke area kerja.
+              npc.roamMode = 'return';
+              npc.targetX = npc.homeX;
+              npc.targetY = npc.homeY;
+              npc.roamTimer = 20;
+              npc.activityCooldown = 6;
+            } else {
+              npc.activityCooldown = 6;
+            }
+          }
+        }
       } else if (npc.race === 'catfolk') {
         if (npc.activity === 'fishing') {
           npc.activityTimer -= dt;
@@ -1113,6 +1157,34 @@ const NPCSystem = (() => {
         }
       }
 
+      // Pemulihan nyangkut: bila 3 detik hampir tidak berpindah padahal
+      // tidak sedang bekerja/berbicara, pilih tujuan & arah baru.
+      npc.stuckTimer += dt;
+      if (npc.stuckTimer >= 3) {
+        const moved = Math.hypot(npc.x - npc.lastCheckX, npc.y - npc.lastCheckY);
+        npc.stuckTimer = 0;
+        npc.lastCheckX = npc.x;
+        npc.lastCheckY = npc.y;
+        const freeToMove = npc.activity === 'none' && npc.state !== 'talking' &&
+          npc.roamMode !== 'followPlayer' && npc.roamMode !== 'gotoNpc';
+        if (freeToMove && moved < 6) {
+          const spot = nearestWalkable(
+            npc.homeX + (Math.random() - 0.5) * npc.wanderRadius,
+            npc.homeY + (Math.random() - 0.5) * npc.wanderRadius
+          );
+          npc.targetX = spot.x;
+          npc.targetY = spot.y;
+          if (npc.roamMode === 'local') npc.roamMode = 'explore';
+          npc.roamTimer = Math.max(npc.roamTimer, 12);
+          const choice = pickWalkDirection(npc);
+          npc.dir = choice.dir;
+          npc.vx = choice.vx;
+          npc.vy = choice.vy;
+          npc.state = 'walk';
+          npc.stateTimer = 1.2;
+        }
+      }
+
       // Autonomous 4-direction walking
       npc.stateTimer -= dt;
       if (npc.activity !== 'none') {
@@ -1133,7 +1205,7 @@ const NPCSystem = (() => {
         const nextX = npc.x + npc.vx * npc.speed * mult * dt;
         const nextY = npc.y + npc.vy * npc.speed * mult * dt;
 
-        const isDirected = npc.roamMode === 'gotoNpc' || npc.roamMode === 'followPlayer' || npc.roamMode === 'explore';
+        const isDirected = npc.roamMode === 'gotoNpc' || npc.roamMode === 'followPlayer' || npc.roamMode === 'explore' || npc.roamMode === 'return';
         const hitMap = WorldMap.isBlocked(nextX, nextY, 12);
         const currDistP = Math.hypot(npc.x - player.x, npc.y - player.y);
         const nextDistP = Math.hypot(nextX - player.x, nextY - player.y);
