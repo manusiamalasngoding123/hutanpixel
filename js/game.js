@@ -2091,6 +2091,110 @@
     ctx.restore();
   }
 
+  // --- Sarang Naga (lahan kosong di kiri Kuil Api Naga) ---
+
+  // Sarang jerami besar dengan tiga telur naga bercahaya.
+  function drawDragonNest(prop, time) {
+    ctx.save();
+    ctx.translate(Math.round(prop.x), Math.round(prop.y));
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
+    ctx.fillRect(-52, 18, 104, 14);
+    // Jerami sarang berlapis
+    ctx.fillStyle = '#8a6a35';
+    ctx.fillRect(-54, -6, 108, 28);
+    ctx.fillRect(-46, -14, 92, 10);
+    ctx.fillStyle = '#b08b4a';
+    ctx.fillRect(-48, -10, 96, 20);
+    ctx.fillStyle = '#c9a45c';
+    for (let i = 0; i < 14; i++) {
+      const sx = -46 + ((i * 29) % 88);
+      const sy = -8 + ((i * 17) % 24);
+      ctx.fillRect(sx, sy, 12, 3);
+    }
+    ctx.fillStyle = '#6e5327';
+    ctx.fillRect(-54, 16, 108, 6);
+    // Tiga telur naga bercahaya berdenyut
+    const eggs = [[-24, -16, '#7af5de'], [0, -24, '#ffb3c8'], [24, -16, '#cdb4f6']];
+    eggs.forEach(([ex, ey, color], i) => {
+      const pulse = 0.55 + Math.sin(time * 2.6 + i * 2.1) * 0.2;
+      ctx.fillStyle = color;
+      ctx.globalAlpha = pulse * 0.45;
+      ctx.fillRect(ex - 16, ey - 16, 32, 36);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = color;
+      ctx.fillRect(ex - 10, ey - 8, 20, 24);
+      ctx.fillRect(ex - 7, ey - 14, 14, 8);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+      ctx.fillRect(ex - 6, ey - 10, 5, 9);
+      ctx.fillStyle = 'rgba(90, 60, 120, 0.55)';
+      ctx.fillRect(ex + 2, ey + 2, 5, 5);
+      ctx.fillRect(ex - 8, ey + 7, 4, 4);
+    });
+    ctx.restore();
+  }
+
+  // Obor api kecil untuk Sarang Naga.
+  function drawDragonTorch(prop, time) {
+    ctx.save();
+    ctx.translate(Math.round(prop.x), Math.round(prop.y));
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+    ctx.fillRect(-9, 8, 18, 6);
+    ctx.fillStyle = '#4a3520';
+    ctx.fillRect(-3, -16, 6, 26);
+    ctx.fillStyle = '#6b4423';
+    ctx.fillRect(-7, -20, 14, 6);
+    const flicker = Math.sin(time * 9 + prop.x) * 2;
+    ctx.fillStyle = '#ff7b2f';
+    ctx.fillRect(-7, -34 + flicker, 14, 15);
+    ctx.fillStyle = '#ffb347';
+    ctx.fillRect(-4, -31 + flicker, 8, 11);
+    ctx.fillStyle = '#ffe066';
+    ctx.fillRect(-2, -27 + flicker, 4, 7);
+    ctx.restore();
+  }
+
+  // Kristal ungu bercahaya untuk Sarang Naga.
+  function drawDragonCrystal(prop, time) {
+    ctx.save();
+    ctx.translate(Math.round(prop.x), Math.round(prop.y));
+    const glow = 0.5 + Math.sin(time * 3 + prop.y * 0.05) * 0.18;
+    ctx.fillStyle = `rgba(190, 150, 255, ${glow * 0.35})`;
+    ctx.fillRect(-18, -34, 36, 42);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+    ctx.fillRect(-14, 6, 28, 7);
+    const shards = [[-11, -18, 9], [-2, -32, 11], [8, -14, 8]];
+    for (const [sx, sy, w] of shards) {
+      ctx.fillStyle = '#8b5cf6';
+      ctx.fillRect(sx, sy, w, -sy + 8);
+      ctx.fillRect(sx + 2, sy - 6, w - 4, 7);
+      ctx.fillStyle = '#c4b5fd';
+      ctx.fillRect(sx + 2, sy - 4, 3, -sy + 4);
+    }
+    ctx.restore();
+  }
+
+  // Papan nama kayu "SARANG NAGA".
+  function drawDragonNestSign(prop, time) {
+    ctx.save();
+    ctx.translate(Math.round(prop.x), Math.round(prop.y));
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+    ctx.fillRect(-16, 10, 32, 6);
+    ctx.fillStyle = '#4a3520';
+    ctx.fillRect(-3, -8, 6, 20);
+    ctx.fillStyle = '#3b2110';
+    ctx.fillRect(-42, -30, 84, 24);
+    ctx.fillStyle = '#522e17';
+    ctx.fillRect(-39, -27, 78, 18);
+    ctx.strokeStyle = '#ff9f43';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-41, -29, 82, 22);
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 15px VT323, monospace';
+    ctx.fillStyle = '#ffd166';
+    ctx.fillText('SARANG NAGA', 0, -14);
+    ctx.restore();
+  }
+
   function drawDragonArena(prop, time) {
     ctx.save();
     ctx.translate(Math.round(prop.x), Math.round(prop.y));
@@ -2165,6 +2269,22 @@
     }
     if (prop.type === 'gardenArch') {
       drawGardenArch(prop, time);
+      return;
+    }
+    if (prop.type === 'dragonNest') {
+      drawDragonNest(prop, time);
+      return;
+    }
+    if (prop.type === 'dragonTorch') {
+      drawDragonTorch(prop, time);
+      return;
+    }
+    if (prop.type === 'dragonCrystal') {
+      drawDragonCrystal(prop, time);
+      return;
+    }
+    if (prop.type === 'dragonNestSign') {
+      drawDragonNestSign(prop, time);
       return;
     }
     if (prop.type === 'dragonArena') {

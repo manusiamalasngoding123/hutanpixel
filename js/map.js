@@ -336,6 +336,36 @@ const WorldMap = (() => {
 
     // Gerbang lengkung berbunga di pintu masuk selatan (bisa dilewati).
     props.push({ type: 'gardenArch', x: 7 * TILE_SIZE, y: 7.9 * TILE_SIZE, solid: false });
+
+    // --- Sarang Naga: lahan kosong di KIRI Kuil Api Naga (kuil di x=18,0
+    // y=22,8), di dalam zona arena naga yang memang dikosongkan
+    // (kolom 12-17 baris 19-24). Sarang hanya memakai sisi barat zona itu
+    // (sekitar kolom 12-14,5 baris 19,5-23,5), di sebelah arena latihan
+    // yang sudah ada; area lain tidak disentuh. ---
+    // Sarang jerami + telur naga bercahaya (bisa dilewati di tepinya).
+    props.push({ type: 'dragonNest', x: 13.3 * TILE_SIZE, y: 21.6 * TILE_SIZE, solid: true, colR: 34 });
+    // Lingkaran batu kecil mengelilingi sarang, celah masuk di sisi timur.
+    for (let i = 0; i < 10; i++) {
+      const a = (Math.PI * 2 * i) / 10;
+      if (Math.cos(a) > 0.75) continue; // celah pintu masuk dari arena
+      props.push({
+        type: 'rock',
+        x: (13.3 + Math.cos(a) * 1.45) * TILE_SIZE,
+        y: (21.6 + Math.sin(a) * 1.15) * TILE_SIZE,
+        solid: true,
+        colR: 13,
+      });
+    }
+    // Obor api di empat sisi sarang.
+    for (const [c, r] of [[12.2, 20.4], [14.4, 20.4], [12.2, 22.8], [14.4, 22.8]]) {
+      props.push({ type: 'dragonTorch', x: c * TILE_SIZE, y: r * TILE_SIZE, solid: true, colR: 10 });
+    }
+    // Kristal ungu bercahaya di sudut utara dan selatan lahan.
+    for (const [c, r] of [[12.5, 19.7], [14.1, 19.7], [13.3, 23.4]]) {
+      props.push({ type: 'dragonCrystal', x: c * TILE_SIZE, y: r * TILE_SIZE, solid: true, colR: 12 });
+    }
+    // Papan nama sarang di dekat celah masuk.
+    props.push({ type: 'dragonNestSign', x: 14.7 * TILE_SIZE, y: 23.1 * TILE_SIZE, solid: true, colR: 10 });
   }
 
   buildWorld();
