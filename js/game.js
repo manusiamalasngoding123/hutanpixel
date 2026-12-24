@@ -2275,6 +2275,577 @@
     ctx.restore();
   }
 
+  // --- Lapangan Kurcaci (tanah besar kiri bawah Rumah Penempa Besi,
+  // kolom 2-11 baris 15-23): kebun, pasar, lapangan latihan, bengkel ---
+
+  // Alas kawasan: empat kuadran berpola jelas + jalan salib krem.
+  // Berjangkar di tengah sisi utara kawasan (x=7 tile, y=15 tile).
+  function drawDwarfGround(prop, time) {
+    ctx.save();
+    ctx.translate(Math.round(prop.x), Math.round(prop.y));
+    const T = 48;
+    // Tanah padat dasar seluruh kawasan
+    for (let r = 0; r < 9; r++) {
+      for (let c = 0; c < 10; c++) {
+        ctx.fillStyle = (r + c) % 2 === 0 ? '#a98a5f' : '#a08055';
+        ctx.fillRect(-5 * T + c * T, r * T, T, T);
+      }
+    }
+    // Kuadran barat laut: kebun sayur — petak tanah cokelat berbaris rapi
+    ctx.fillStyle = '#5d4031';
+    ctx.fillRect(-5 * T + 8, 8, 4 * T - 16, 4 * T - 16);
+    for (let bed = 0; bed < 4; bed++) {
+      const by = 16 + bed * 44;
+      ctx.fillStyle = '#6e4c33';
+      ctx.fillRect(-5 * T + 16, by, 4 * T - 32, 32);
+      ctx.fillStyle = '#7d5839';
+      ctx.fillRect(-5 * T + 16, by, 4 * T - 32, 5);
+      // Barisan tanaman: daun hijau + buah oranye/merah berselang
+      for (let i = 0; i < 8; i++) {
+        const px = -5 * T + 28 + i * 20;
+        ctx.fillStyle = '#3e8a49';
+        ctx.fillRect(px, by + 10, 12, 8);
+        ctx.fillRect(px + 3, by + 6, 6, 5);
+        ctx.fillStyle = (i + bed) % 2 === 0 ? '#f2852f' : '#e04b4b';
+        ctx.fillRect(px + 4, by + 20, 5, 5);
+      }
+    }
+    // Kuadran timur laut: plaza pasar — batu bulat (cobble) berpola
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 4; c++) {
+        ctx.fillStyle = (r + c) % 2 === 0 ? '#9a8a72' : '#8f7f66';
+        ctx.fillRect(T + c * T, r * T, T, T);
+        ctx.fillStyle = '#7d6e57';
+        ctx.fillRect(T + c * T + 8, r * T + 10, 12, 7);
+        ctx.fillRect(T + c * T + 28, r * T + 30, 12, 7);
+        ctx.fillStyle = '#b3a184';
+        ctx.fillRect(T + c * T + 10, r * T + 11, 7, 3);
+        ctx.fillRect(T + c * T + 30, r * T + 31, 7, 3);
+      }
+    }
+    // Karpet belang di bawah kedua stand pasar
+    for (const [rx, col] of [[62, '#b23a48'], [144, '#2f7d7a']]) {
+      ctx.fillStyle = col;
+      ctx.fillRect(rx, 52, 82, 58);
+      ctx.fillStyle = '#e9dcbc';
+      ctx.fillRect(rx, 52, 82, 5);
+      ctx.fillRect(rx, 105, 82, 5);
+      ctx.fillRect(rx + 36, 52, 10, 58);
+    }
+    // Kuadran barat daya: lapangan latihan — pasir padat + lingkaran arena
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 4; c++) {
+        ctx.fillStyle = (r + c) % 2 === 0 ? '#c2a878' : '#b89e6e';
+        ctx.fillRect(-5 * T + c * T, 5 * T + r * T, T, T);
+      }
+    }
+    ctx.fillStyle = '#a68c5c';
+    for (let i = 0; i < 40; i++) {
+      const a = (Math.PI * 2 * i) / 40;
+      const px = Math.round(-3 * T + Math.cos(a) * 82);
+      const py = Math.round(7 * T + Math.sin(a) * 58);
+      ctx.fillRect(px - 4, py - 3, 8, 6);
+    }
+    ctx.fillStyle = '#8a734c';
+    for (let i = 0; i < 24; i++) {
+      ctx.fillRect(-5 * T + 14 + ((i * 61) % (4 * T - 28)), 5 * T + 12 + ((i * 47) % (4 * T - 24)), 7, 4);
+    }
+    // Kuadran tenggara: bengkel terbuka — kerikil abu + dek papan kayu
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 4; c++) {
+        ctx.fillStyle = (r + c) % 2 === 0 ? '#7d7468' : '#726a5f';
+        ctx.fillRect(T + c * T, 5 * T + r * T, T, T);
+        ctx.fillStyle = '#8f8678';
+        ctx.fillRect(T + c * T + 9 + ((r * 13 + c * 7) % 18), 5 * T + r * T + 12, 8, 5);
+        ctx.fillRect(T + c * T + 26, 5 * T + r * T + 32, 7, 4);
+      }
+    }
+    ctx.fillStyle = '#6b4423';
+    ctx.fillRect(T + 10, 5 * T + 12, 4 * T - 20, 62);
+    ctx.fillStyle = '#8a5a33';
+    for (let px = T + 12; px < 5 * T - 14; px += 24) {
+      ctx.fillRect(px, 5 * T + 14, 20, 58);
+    }
+    ctx.fillStyle = '#57351b';
+    ctx.fillRect(T + 10, 5 * T + 40, 4 * T - 20, 4);
+    // Jalan salib krem berubin batu
+    ctx.fillStyle = '#e3d3ac';
+    ctx.fillRect(-T, 0, 2 * T, 9 * T);
+    ctx.fillRect(-5 * T, 4 * T, 10 * T, T);
+    ctx.fillStyle = '#cbb98d';
+    for (let y = 0; y <= 9 * T; y += T) ctx.fillRect(-T, y, 2 * T, 3);
+    for (let x = -5 * T; x <= 5 * T; x += T) ctx.fillRect(x, 4 * T, 3, T);
+    ctx.fillStyle = '#b7a67f';
+    ctx.fillRect(-T - 3, 0, 3, 9 * T);
+    ctx.fillRect(T, 0, 3, 9 * T);
+    ctx.fillRect(-5 * T, 4 * T - 3, 10 * T, 3);
+    ctx.fillRect(-5 * T, 5 * T, 10 * T, 3);
+    ctx.fillStyle = '#d3bf96';
+    for (let i = 0; i < 44; i++) {
+      ctx.fillRect(-40 + ((i * 37) % 76), (i * 53) % (9 * T - 8), 4, 3);
+      ctx.fillRect(-5 * T + ((i * 61) % (10 * T - 8)), 4 * T + 7 + ((i * 29) % (T - 14)), 4, 3);
+    }
+    // Bingkai batu keliling kawasan
+    ctx.fillStyle = '#9aa3ab';
+    ctx.fillRect(-5 * T, -3, 10 * T, 4);
+    ctx.fillRect(-5 * T, 9 * T - 1, 10 * T, 4);
+    ctx.fillRect(-5 * T - 2, 0, 4, 9 * T);
+    ctx.fillRect(5 * T - 2, 0, 4, 9 * T);
+    ctx.restore();
+  }
+
+  // Sumur batu dengan atap kayu dan ember di persimpangan jalan salib.
+  function drawDwarfWell(prop, time) {
+    ctx.save();
+    ctx.translate(Math.round(prop.x), Math.round(prop.y));
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.30)';
+    ctx.fillRect(-36, 16, 72, 12);
+    // Dinding sumur batu
+    ctx.fillStyle = '#747c85';
+    ctx.fillRect(-34, -8, 68, 28);
+    ctx.fillStyle = '#9ba3ab';
+    ctx.fillRect(-34, -8, 68, 6);
+    ctx.fillRect(-34, 6, 68, 4);
+    ctx.fillStyle = '#5c636b';
+    for (const bx of [-22, -4, 14]) ctx.fillRect(bx, -2, 4, 20);
+    // Air di dalam sumur
+    ctx.fillStyle = '#256fa8';
+    ctx.fillRect(-28, -14, 56, 9);
+    const sparkle = Math.floor(time * 3) % 3;
+    ctx.fillStyle = '#73c4f5';
+    ctx.fillRect(-20 + sparkle * 12, -12, 14, 3);
+    // Tiang + atap segitiga bertingkat
+    ctx.fillStyle = '#6b4423';
+    ctx.fillRect(-32, -46, 7, 40);
+    ctx.fillRect(25, -46, 7, 40);
+    ctx.fillStyle = '#8a3b2e';
+    ctx.fillRect(-42, -52, 84, 9);
+    ctx.fillRect(-30, -60, 60, 8);
+    ctx.fillRect(-17, -67, 34, 7);
+    ctx.fillStyle = '#a34a38';
+    ctx.fillRect(-42, -52, 84, 3);
+    ctx.fillRect(-30, -60, 60, 3);
+    // Palang + tali + ember
+    ctx.fillStyle = '#57351b';
+    ctx.fillRect(-28, -42, 56, 6);
+    ctx.fillStyle = '#d5b889';
+    ctx.fillRect(-2, -36, 4, 16);
+    ctx.fillStyle = '#8a5a33';
+    ctx.fillRect(-9, -21, 18, 13);
+    ctx.fillStyle = '#a36c40';
+    ctx.fillRect(-9, -21, 18, 4);
+    ctx.fillStyle = '#3b92cf';
+    ctx.fillRect(-6, -19, 12, 3);
+    ctx.restore();
+  }
+
+  // Stand pasar kurcaci: meja kayu, dagangan, atap belang.
+  function drawMarketStall(prop, time) {
+    ctx.save();
+    ctx.translate(Math.round(prop.x), Math.round(prop.y));
+    const stripe = prop.variant === 1 ? '#2f7d7a' : '#b23a48';
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.30)';
+    ctx.fillRect(-40, 14, 80, 11);
+    // Tiang stand
+    ctx.fillStyle = '#6b4423';
+    ctx.fillRect(-38, -44, 6, 60);
+    ctx.fillRect(32, -44, 6, 60);
+    // Meja + dagangan (roti, botol, kain)
+    ctx.fillStyle = '#57351b';
+    ctx.fillRect(-40, -6, 80, 24);
+    ctx.fillStyle = '#8a5a33';
+    ctx.fillRect(-40, -10, 80, 7);
+    ctx.fillStyle = '#d9a441';
+    for (const bx of [-32, -18, -4]) ctx.fillRect(bx, -20, 12, 9);
+    ctx.fillStyle = '#f2c14e';
+    for (const bx of [-30, -16, -2]) ctx.fillRect(bx, -19, 7, 3);
+    ctx.fillStyle = '#7bc4ff';
+    ctx.fillRect(12, -24, 6, 13);
+    ctx.fillStyle = '#f26b8a';
+    ctx.fillRect(21, -22, 6, 11);
+    ctx.fillStyle = '#8b5cf6';
+    ctx.fillRect(29, -20, 8, 9);
+    // Atap belang miring bertingkat + rumbai
+    for (let i = 0; i < 6; i++) {
+      ctx.fillStyle = i % 2 === 0 ? stripe : '#f2e4c4';
+      ctx.fillRect(-46 + i * 16, -58, 16, 12);
+      ctx.fillRect(-46 + i * 16, -46, 16, 5);
+    }
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+    ctx.fillRect(-46, -49, 96, 3);
+    ctx.fillStyle = '#e8b948';
+    for (let i = 0; i < 8; i++) ctx.fillRect(-42 + i * 12, -41, 5, 5);
+    ctx.restore();
+  }
+
+  // Orang-orangan sawah kebun Senshi.
+  function drawScarecrow(prop, time) {
+    ctx.save();
+    ctx.translate(Math.round(prop.x), Math.round(prop.y));
+    const sway = Math.round(Math.sin(time * 2.2 + prop.x) * 2);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+    ctx.fillRect(-16, 10, 32, 7);
+    ctx.fillStyle = '#6b4423';
+    ctx.fillRect(-3, -34, 6, 46);
+    ctx.fillRect(-24, -26 + sway, 48, 5);
+    // Baju tambal sulam
+    ctx.fillStyle = '#3f6d8e';
+    ctx.fillRect(-13, -28, 26, 30);
+    ctx.fillStyle = '#b23a48';
+    ctx.fillRect(-13, -14, 12, 12);
+    ctx.fillStyle = '#e8b948';
+    ctx.fillRect(2, -24, 9, 9);
+    // Jerami di lengan dan leher
+    ctx.fillStyle = '#d9b45c';
+    ctx.fillRect(-27, -24 + sway, 8, 10);
+    ctx.fillRect(19, -24 + sway, 8, 10);
+    ctx.fillRect(-8, -34, 16, 7);
+    // Kepala labu + topi jerami
+    ctx.fillStyle = '#f2852f';
+    ctx.fillRect(-10, -50, 20, 17);
+    ctx.fillStyle = '#2c1c10';
+    ctx.fillRect(-6, -44, 4, 4);
+    ctx.fillRect(3, -44, 4, 4);
+    ctx.fillRect(-5, -37, 11, 3);
+    ctx.fillStyle = '#d9b45c';
+    ctx.fillRect(-17, -54, 34, 6);
+    ctx.fillRect(-10, -62, 20, 8);
+    ctx.restore();
+  }
+
+  // Tumpukan peti kayu berpalang.
+  function drawCrateStack(prop, time) {
+    ctx.save();
+    ctx.translate(Math.round(prop.x), Math.round(prop.y));
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+    ctx.fillRect(-26, 12, 52, 8);
+    const crate = (x, y, s) => {
+      ctx.fillStyle = '#8a5a33';
+      ctx.fillRect(x, y, s, s);
+      ctx.fillStyle = '#a36c40';
+      ctx.fillRect(x, y, s, 5);
+      ctx.strokeStyle = '#57351b';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(x + 1, y + 1, s - 2, s - 2);
+      ctx.beginPath();
+      ctx.moveTo(x + 2, y + 2);
+      ctx.lineTo(x + s - 2, y + s - 2);
+      ctx.moveTo(x + s - 2, y + 2);
+      ctx.lineTo(x + 2, y + s - 2);
+      ctx.stroke();
+    };
+    crate(-26, -14, 28);
+    crate(0, -12, 26);
+    crate(-14, -38, 26);
+    ctx.restore();
+  }
+
+  // Kelompok tong kayu berlingkar besi.
+  function drawBarrelCluster(prop, time) {
+    ctx.save();
+    ctx.translate(Math.round(prop.x), Math.round(prop.y));
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+    ctx.fillRect(-27, 12, 54, 8);
+    const barrel = (x, y) => {
+      ctx.fillStyle = '#7a4e2a';
+      ctx.fillRect(x, y, 24, 30);
+      ctx.fillRect(x - 2, y + 6, 28, 18);
+      ctx.fillStyle = '#96683c';
+      ctx.fillRect(x + 3, y, 6, 30);
+      ctx.fillStyle = '#3c3f45';
+      ctx.fillRect(x - 2, y + 5, 28, 4);
+      ctx.fillRect(x - 2, y + 21, 28, 4);
+      ctx.fillStyle = '#a97a4a';
+      ctx.fillRect(x + 2, y - 3, 20, 5);
+    };
+    barrel(-26, -16);
+    barrel(2, -14);
+    barrel(-12, -34);
+    ctx.restore();
+  }
+
+  // Boneka target latihan berlapis jerami dengan perisai sasaran.
+  function drawTrainingDummy(prop, time) {
+    ctx.save();
+    ctx.translate(Math.round(prop.x), Math.round(prop.y));
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+    ctx.fillRect(-17, 12, 34, 7);
+    ctx.fillStyle = '#6b4423';
+    ctx.fillRect(-3, -30, 6, 44);
+    ctx.fillRect(-18, -24, 36, 5);
+    // Badan jerami terikat tali
+    ctx.fillStyle = '#c9a45c';
+    ctx.fillRect(-13, -30, 26, 34);
+    ctx.fillStyle = '#b08b4a';
+    for (let i = 0; i < 5; i++) ctx.fillRect(-13, -26 + i * 7, 26, 3);
+    ctx.fillStyle = '#8a6a35';
+    ctx.fillRect(-13, -12, 26, 4);
+    // Kepala jerami
+    ctx.fillStyle = '#d9b45c';
+    ctx.fillRect(-9, -46, 18, 15);
+    ctx.fillStyle = '#2c1c10';
+    ctx.fillRect(-5, -40, 3, 3);
+    ctx.fillRect(3, -40, 3, 3);
+    // Perisai sasaran di dada
+    ctx.fillStyle = '#f2e4c4';
+    ctx.fillRect(-11, -26, 22, 20);
+    ctx.fillStyle = '#b23a48';
+    ctx.fillRect(-8, -23, 16, 14);
+    ctx.fillStyle = '#f2e4c4';
+    ctx.fillRect(-5, -20, 10, 8);
+    ctx.fillStyle = '#b23a48';
+    ctx.fillRect(-2, -18, 4, 4);
+    ctx.restore();
+  }
+
+  // Rak senjata: pedang, kapak, dan perisai kurcaci.
+  function drawWeaponRack(prop, time) {
+    ctx.save();
+    ctx.translate(Math.round(prop.x), Math.round(prop.y));
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+    ctx.fillRect(-30, 12, 60, 8);
+    ctx.fillStyle = '#6b4423';
+    ctx.fillRect(-28, -34, 6, 48);
+    ctx.fillRect(22, -34, 6, 48);
+    ctx.fillRect(-30, -30, 60, 6);
+    ctx.fillRect(-30, 2, 60, 6);
+    // Pedang
+    ctx.fillStyle = '#d5d8dc';
+    ctx.fillRect(-19, -26, 5, 26);
+    ctx.fillStyle = '#e8b948';
+    ctx.fillRect(-22, -4, 11, 4);
+    ctx.fillStyle = '#57351b';
+    ctx.fillRect(-18, 0, 3, 8);
+    // Kapak
+    ctx.fillStyle = '#8a5a33';
+    ctx.fillRect(-6, -24, 4, 32);
+    ctx.fillStyle = '#9ba3ab';
+    ctx.fillRect(-14, -28, 12, 12);
+    ctx.fillRect(-16, -25, 4, 7);
+    // Perisai bundar
+    ctx.fillStyle = '#7a4e2a';
+    ctx.fillRect(6, -24, 22, 26);
+    ctx.fillRect(9, -27, 16, 4);
+    ctx.fillRect(9, 1, 16, 4);
+    ctx.fillStyle = '#b23a48';
+    ctx.fillRect(14, -24, 6, 26);
+    ctx.fillStyle = '#e8b948';
+    ctx.fillRect(13, -15, 8, 8);
+    ctx.restore();
+  }
+
+  // Bal jerami gulung terikat tali.
+  function drawHayBale(prop, time) {
+    ctx.save();
+    ctx.translate(Math.round(prop.x), Math.round(prop.y));
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+    ctx.fillRect(-26, 12, 52, 8);
+    ctx.fillStyle = '#c9a45c';
+    ctx.fillRect(-26, -18, 52, 32);
+    ctx.fillRect(-20, -24, 40, 8);
+    ctx.fillStyle = '#d9b45c';
+    ctx.fillRect(-22, -14, 44, 8);
+    ctx.fillStyle = '#b08b4a';
+    for (let i = 0; i < 6; i++) ctx.fillRect(-22 + ((i * 17) % 40), -8 + (i % 3) * 7, 12, 3);
+    ctx.fillStyle = '#8a6a35';
+    ctx.fillRect(-14, -24, 4, 38);
+    ctx.fillRect(10, -24, 4, 38);
+    ctx.restore();
+  }
+
+  // Meja kerja bengkel: papan, landasan kecil, perkakas, lampu minyak.
+  function drawWorkbench(prop, time) {
+    ctx.save();
+    ctx.translate(Math.round(prop.x), Math.round(prop.y));
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.30)';
+    ctx.fillRect(-38, 14, 76, 10);
+    ctx.fillStyle = '#57351b';
+    ctx.fillRect(-34, -4, 8, 20);
+    ctx.fillRect(26, -4, 8, 20);
+    ctx.fillRect(-38, -14, 76, 11);
+    ctx.fillStyle = '#8a5a33';
+    ctx.fillRect(-38, -14, 76, 4);
+    // Landasan kecil
+    ctx.fillStyle = '#3c3f45';
+    ctx.fillRect(-30, -24, 22, 7);
+    ctx.fillRect(-24, -18, 10, 5);
+    ctx.fillStyle = '#9ba3ab';
+    ctx.fillRect(-30, -24, 22, 3);
+    // Palu + bilah pedang di meja
+    ctx.fillStyle = '#d5d8dc';
+    ctx.fillRect(-2, -18, 26, 4);
+    ctx.fillStyle = '#e8b948';
+    ctx.fillRect(22, -19, 4, 6);
+    ctx.fillStyle = '#8a5a33';
+    ctx.fillRect(4, -26, 14, 4);
+    ctx.fillStyle = '#596168';
+    ctx.fillRect(14, -30, 9, 9);
+    // Lampu minyak menyala
+    const flicker = Math.sin(time * 9 + prop.x) * 1.5;
+    ctx.fillStyle = '#8a6a35';
+    ctx.fillRect(30, -24, 8, 10);
+    ctx.fillStyle = '#ffb347';
+    ctx.fillRect(31, -31 + flicker, 6, 7);
+    ctx.fillStyle = '#ffe066';
+    ctx.fillRect(32, -29 + flicker, 4, 4);
+    ctx.restore();
+  }
+
+  // Tumpukan kayu gelondongan berujung lingkaran tahun.
+  function drawLogPile(prop, time) {
+    ctx.save();
+    ctx.translate(Math.round(prop.x), Math.round(prop.y));
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.30)';
+    ctx.fillRect(-36, 14, 72, 10);
+    const log = (x, y) => {
+      ctx.fillStyle = '#6e4c33';
+      ctx.fillRect(x, y, 62, 15);
+      ctx.fillStyle = '#7d5839';
+      ctx.fillRect(x, y, 62, 5);
+      ctx.fillStyle = '#d5b889';
+      ctx.fillRect(x + 52, y + 1, 12, 13);
+      ctx.fillStyle = '#b08b4a';
+      ctx.fillRect(x + 55, y + 4, 6, 7);
+      ctx.fillStyle = '#8a6a35';
+      ctx.fillRect(x + 57, y + 6, 3, 3);
+    };
+    log(-34, 0);
+    log(-30, -14);
+    log(-26, -28);
+    ctx.restore();
+  }
+
+  // Tumpukan bijih besi berkilau di gerobak tambang kecil.
+  function drawOrePile(prop, time) {
+    ctx.save();
+    ctx.translate(Math.round(prop.x), Math.round(prop.y));
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.30)';
+    ctx.fillRect(-34, 14, 68, 10);
+    const rocks = [[-30, -6, 26, 20], [-8, -12, 28, 26], [16, -6, 24, 20], [-16, -26, 30, 18]];
+    for (const [x, y, w, h] of rocks) {
+      ctx.fillStyle = '#5c636b';
+      ctx.fillRect(x, y, w, h);
+      ctx.fillStyle = '#7f878f';
+      ctx.fillRect(x + 3, y + 3, w - 10, 6);
+      ctx.fillStyle = '#c97b3f';
+      ctx.fillRect(x + 6, y + 9, 6, 5);
+      ctx.fillRect(x + w - 12, y + h - 9, 5, 4);
+      const glint = Math.floor(time * 2 + x) % 3 === 0;
+      if (glint) {
+        ctx.fillStyle = '#ffe9b0';
+        ctx.fillRect(x + 10, y + 5, 3, 3);
+      }
+    }
+    ctx.restore();
+  }
+
+  // Gerobak dorong kayu bermuatan karung dan peti.
+  function drawHandCart(prop, time) {
+    ctx.save();
+    ctx.translate(Math.round(prop.x), Math.round(prop.y));
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.30)';
+    ctx.fillRect(-38, 16, 76, 10);
+    // Pegangan dorong
+    ctx.fillStyle = '#6b4423';
+    ctx.fillRect(24, -2, 20, 5);
+    ctx.fillRect(24, 8, 20, 5);
+    // Bak gerobak
+    ctx.fillStyle = '#7a4e2a';
+    ctx.fillRect(-36, -16, 62, 26);
+    ctx.fillStyle = '#96683c';
+    ctx.fillRect(-36, -16, 62, 6);
+    ctx.fillStyle = '#57351b';
+    for (const px of [-28, -12, 4, 18]) ctx.fillRect(px, -14, 4, 22);
+    // Muatan karung + peti kecil
+    ctx.fillStyle = '#cbb98d';
+    ctx.fillRect(-30, -30, 24, 16);
+    ctx.fillRect(-26, -35, 16, 7);
+    ctx.fillStyle = '#b7a67f';
+    ctx.fillRect(-30, -22, 24, 4);
+    ctx.fillStyle = '#8a5a33';
+    ctx.fillRect(-2, -32, 24, 18);
+    ctx.strokeStyle = '#57351b';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(-1, -31, 22, 16);
+    // Roda besar berjeruji
+    ctx.fillStyle = '#57351b';
+    ctx.fillRect(-18, 8, 26, 22);
+    ctx.fillRect(-22, 12, 34, 14);
+    ctx.fillStyle = '#8a5a33';
+    ctx.fillRect(-14, 12, 18, 14);
+    ctx.fillStyle = '#e8b948';
+    ctx.fillRect(-8, 16, 6, 6);
+    ctx.restore();
+  }
+
+  // Tiang bendera kurcaci (merah-emas) berkibar.
+  function drawBannerPole(prop, time) {
+    ctx.save();
+    ctx.translate(Math.round(prop.x), Math.round(prop.y));
+    const wave = Math.round(Math.sin(time * 4 + prop.y) * 3);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+    ctx.fillRect(-10, 10, 20, 6);
+    ctx.fillStyle = '#6b4423';
+    ctx.fillRect(-3, -58, 6, 70);
+    ctx.fillStyle = '#e8b948';
+    ctx.fillRect(-5, -64, 10, 8);
+    // Bendera segitiga bertingkat
+    ctx.fillStyle = '#b23a48';
+    ctx.fillRect(3, -56, 30 + wave, 12);
+    ctx.fillRect(3, -44, 22 + wave, 8);
+    ctx.fillRect(3, -36, 13 + wave, 7);
+    ctx.fillStyle = '#e8b948';
+    ctx.fillRect(8, -52, 8, 8);
+    ctx.restore();
+  }
+
+  // Papan nama kayu "LAPANGAN KURCACI" di gerbang utara.
+  function drawDwarfSign(prop, time) {
+    ctx.save();
+    ctx.translate(Math.round(prop.x), Math.round(prop.y));
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+    ctx.fillRect(-18, 12, 36, 6);
+    ctx.fillStyle = '#4a3520';
+    ctx.fillRect(-3, -10, 6, 24);
+    ctx.fillStyle = '#3b2110';
+    ctx.fillRect(-66, -34, 132, 26);
+    ctx.fillStyle = '#522e17';
+    ctx.fillRect(-63, -31, 126, 20);
+    ctx.strokeStyle = '#e8b948';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-65, -33, 130, 24);
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 16px VT323, monospace';
+    ctx.fillStyle = '#ffd166';
+    ctx.fillText('LAPANGAN KURCACI', 0, -17);
+    ctx.restore();
+  }
+
+  // Segmen pagar kayu kawasan (bisa diputar untuk sisi barat/timur).
+  function drawWoodFence(prop, time) {
+    ctx.save();
+    ctx.translate(Math.round(prop.x), Math.round(prop.y));
+    if (prop.rot) ctx.rotate(prop.rot);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+    ctx.fillRect(-20, 8, 40, 6);
+    // Palang mendatar dua tingkat
+    ctx.fillStyle = '#7a4e2a';
+    ctx.fillRect(-20, -18, 40, 6);
+    ctx.fillRect(-20, -4, 40, 6);
+    ctx.fillStyle = '#96683c';
+    ctx.fillRect(-20, -18, 40, 2);
+    ctx.fillRect(-20, -4, 40, 2);
+    // Tiang runcing
+    for (const px of [-18, -3, 12]) {
+      ctx.fillStyle = '#6b4423';
+      ctx.fillRect(px, -26, 7, 38);
+      ctx.fillRect(px + 1, -31, 5, 6);
+      ctx.fillStyle = '#8a5a33';
+      ctx.fillRect(px, -26, 3, 38);
+    }
+    ctx.restore();
+  }
+
   function drawProp(prop, time) {
     if (prop.type === 'stove') {
       drawStove(prop, time);
@@ -2342,6 +2913,28 @@
     }
     if (prop.type === 'dragonArena') {
       drawDragonArena(prop, time);
+      return;
+    }
+    const dwarfDraw = {
+      dwarfGround: drawDwarfGround,
+      dwarfWell: drawDwarfWell,
+      marketStall: drawMarketStall,
+      scarecrow: drawScarecrow,
+      crateStack: drawCrateStack,
+      barrelCluster: drawBarrelCluster,
+      trainingDummy: drawTrainingDummy,
+      weaponRack: drawWeaponRack,
+      hayBale: drawHayBale,
+      workbench: drawWorkbench,
+      logPile: drawLogPile,
+      orePile: drawOrePile,
+      handCart: drawHandCart,
+      bannerPole: drawBannerPole,
+      dwarfSign: drawDwarfSign,
+      woodFence: drawWoodFence,
+    }[prop.type];
+    if (dwarfDraw) {
+      dwarfDraw(prop, time);
       return;
     }
 

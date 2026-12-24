@@ -403,6 +403,100 @@ const WorldMap = (() => {
 
     // Papan nama kawasan di pintu masuk timur (dari jalan/kuil).
     props.push({ type: 'dragonNestSign', x: 16.85 * TILE_SIZE, y: 21.75 * TILE_SIZE, solid: true, colR: 10 });
+
+    // --- Lapangan Kurcaci: SELURUH tanah besar di KIRI BAWAH (barat daya)
+    // Rumah Penempa Besi. Batas lahan: kolom tile 2-11, baris tile 15-23
+    // (x 2,0-12,0, y 15,0-24,0) — di antara hutan perbatasan barat
+    // (kolom 0-1) dan selatan (baris 24-25), perkemahan kurcaci di utara
+    // (baris 8-14), dan Kawasan Naga di timur (kolom 12+). Semua pohon,
+    // batu, dan semak liar di dalam batas ini dibabat dan diganti satu
+    // kawasan utuh berpola empat kuadran: kebun sayur (barat laut),
+    // pasar kurcaci (timur laut), lapangan latihan (barat daya), dan
+    // bengkel terbuka/gudang (tenggara), dihubungkan jalan salib dengan
+    // sumur batu di persimpangannya. Penyaringan setelah loop pohon agar
+    // penempatan di area lain persis sama; di luar batas tidak disentuh. ---
+    // Batas babat berhenti di x=11,7 agar batu lingkaran Sarang Naga
+    // di x=11,85 (milik Kawasan Naga) tidak ikut terpangkas.
+    const yard = { x1: 2 * TILE_SIZE, y1: 15 * TILE_SIZE, x2: 11.7 * TILE_SIZE, y2: 24 * TILE_SIZE };
+    for (let i = props.length - 1; i >= 0; i--) {
+      const p = props[i];
+      const isWild = ['pine', 'oak', 'elfTree', 'bush', 'rock'].includes(p.type);
+      if (isWild && p.x >= yard.x1 && p.x < yard.x2 && p.y >= yard.y1 && p.y < yard.y2) {
+        props.splice(i, 1);
+      }
+    }
+
+    // Jalan salib kawasan (juga tampil di minimap): tegak 2 tile di tengah
+    // menyambung perkemahan di utara, mendatar 1 tile ke pintu timur.
+    fillRect(6, 15, 2, 9, T_PATH);
+    fillRect(2, 19, 10, 1, T_PATH);
+
+    // Alas tanah empat kuadran + jalan salib digambar sebagai satu alas.
+    props.push({ type: 'dwarfGround', x: 7 * TILE_SIZE, y: 15 * TILE_SIZE, solid: false });
+
+    // Sumur batu di persimpangan jalan salib.
+    props.push({ type: 'dwarfWell', x: 7 * TILE_SIZE, y: 19.5 * TILE_SIZE, solid: true, colR: 27 });
+    // Bangku menghadap sumur dari barat dan timur.
+    props.push({ type: 'gardenBench', x: 5.55 * TILE_SIZE, y: 19.55 * TILE_SIZE, solid: true, colR: 15 });
+    props.push({ type: 'gardenBench', x: 8.45 * TILE_SIZE, y: 19.55 * TILE_SIZE, solid: true, colR: 15 });
+
+    // Kuadran barat laut — Kebun sayur Senshi: orang-orangan sawah,
+    // peti hasil panen, dan tong air di sudut-sudut petak.
+    props.push({ type: 'scarecrow', x: 4.0 * TILE_SIZE, y: 16.7 * TILE_SIZE, solid: true, colR: 12 });
+    props.push({ type: 'crateStack', x: 2.95 * TILE_SIZE, y: 18.25 * TILE_SIZE, solid: true, colR: 16 });
+    props.push({ type: 'barrelCluster', x: 5.35 * TILE_SIZE, y: 18.25 * TILE_SIZE, solid: true, colR: 15 });
+
+    // Kuadran timur laut — Pasar Kurcaci: dua stand beratap belang
+    // menghadap jalan, peti dan tong dagangan, tiang bendera.
+    props.push({ type: 'marketStall', x: 9.15 * TILE_SIZE, y: 16.55 * TILE_SIZE, solid: true, colR: 25, variant: 0 });
+    props.push({ type: 'marketStall', x: 10.85 * TILE_SIZE, y: 16.55 * TILE_SIZE, solid: true, colR: 25, variant: 1 });
+    props.push({ type: 'barrelCluster', x: 8.55 * TILE_SIZE, y: 15.75 * TILE_SIZE, solid: true, colR: 15 });
+    props.push({ type: 'crateStack', x: 9.0 * TILE_SIZE, y: 18.25 * TILE_SIZE, solid: true, colR: 16 });
+    props.push({ type: 'crateStack', x: 11.05 * TILE_SIZE, y: 18.25 * TILE_SIZE, solid: true, colR: 16 });
+    props.push({ type: 'bannerPole', x: 8.45 * TILE_SIZE, y: 17.6 * TILE_SIZE, solid: true, colR: 9 });
+    props.push({ type: 'bannerPole', x: 11.45 * TILE_SIZE, y: 17.6 * TILE_SIZE, solid: true, colR: 9 });
+
+    // Kuadran barat daya — Lapangan latihan: tiga boneka target berderet,
+    // rak senjata, bal jerami, dan bangku penonton.
+    for (const c of [3.1, 4.25, 5.4]) {
+      props.push({ type: 'trainingDummy', x: c * TILE_SIZE, y: 21.05 * TILE_SIZE, solid: true, colR: 13 });
+    }
+    props.push({ type: 'weaponRack', x: 2.95 * TILE_SIZE, y: 22.7 * TILE_SIZE, solid: true, colR: 16 });
+    props.push({ type: 'hayBale', x: 5.5 * TILE_SIZE, y: 22.7 * TILE_SIZE, solid: true, colR: 16 });
+    props.push({ type: 'gardenBench', x: 4.25 * TILE_SIZE, y: 23.25 * TILE_SIZE, solid: true, colR: 15 });
+
+    // Kuadran tenggara — Bengkel terbuka & gudang: meja kerja, tumpukan
+    // kayu gelondongan, tumpukan bijih besi, gerobak dorong, peti.
+    props.push({ type: 'workbench', x: 9.25 * TILE_SIZE, y: 21.05 * TILE_SIZE, solid: true, colR: 20 });
+    props.push({ type: 'logPile', x: 11.0 * TILE_SIZE, y: 21.1 * TILE_SIZE, solid: true, colR: 20 });
+    props.push({ type: 'orePile', x: 9.05 * TILE_SIZE, y: 22.85 * TILE_SIZE, solid: true, colR: 18 });
+    props.push({ type: 'handCart', x: 10.95 * TILE_SIZE, y: 22.8 * TILE_SIZE, solid: true, colR: 21 });
+    props.push({ type: 'crateStack', x: 8.6 * TILE_SIZE, y: 20.55 * TILE_SIZE, solid: true, colR: 15 });
+
+    // Lentera emas di ujung-ujung jalan salib.
+    for (const [c, r] of [[6.3, 15.65], [7.7, 15.65], [6.3, 23.35], [7.7, 23.35],
+                          [2.75, 19.25], [11.25, 19.25]]) {
+      props.push({ type: 'elfLantern', x: c * TILE_SIZE, y: r * TILE_SIZE, solid: false });
+    }
+
+    // Tiang bendera + papan nama di gerbang utara (dari perkemahan).
+    props.push({ type: 'bannerPole', x: 5.35 * TILE_SIZE, y: 15.45 * TILE_SIZE, solid: true, colR: 9 });
+    props.push({ type: 'bannerPole', x: 8.65 * TILE_SIZE, y: 15.45 * TILE_SIZE, solid: true, colR: 9 });
+    props.push({ type: 'dwarfSign', x: 9.85 * TILE_SIZE, y: 15.5 * TILE_SIZE, solid: true, colR: 10 });
+
+    // Pagar kayu mengelilingi kawasan dengan satu gerbang utara lebar
+    // dari perkemahan selebar jalan tegak. Sisi timur tertutup penuh
+    // karena berbatasan langsung dengan Kawasan Naga.
+    const fence = (c, r, rot) =>
+      props.push({ type: 'woodFence', x: c * TILE_SIZE, y: r * TILE_SIZE, solid: true, colR: 12, rot });
+    for (let c = 2.5; c <= 4.91; c += 0.8) fence(c, 15.18, 0); // utara kiri gerbang
+    for (let c = 8.9; c <= 11.31; c += 0.8) fence(c, 15.18, 0); // utara kanan gerbang
+    for (let c = 2.5; c <= 11.31; c += 0.8) fence(c, 23.82, 0); // selatan
+    for (let r = 15.9; r <= 23.11; r += 0.8) fence(2.18, r, Math.PI / 2); // barat
+    for (let r = 15.9; r <= 23.11; r += 0.8) fence(11.82, r, Math.PI / 2); // timur
+    // Tiang sudut agar pagar tertutup rapat di empat pojok.
+    fence(2.18, 15.18, 0); fence(11.82, 15.18, 0);
+    fence(2.18, 23.82, 0); fence(11.82, 23.82, 0);
   }
 
   buildWorld();
@@ -411,7 +505,7 @@ const WorldMap = (() => {
     const c = x / TILE_SIZE;
     const r = y / TILE_SIZE;
     if (c >= 25) return 'Tepi Sungai Catfolk';
-    if (c <= 11 && r >= 8 && r <= 18) return 'Perkemahan Kurcaci';
+    if (c <= 11 && r >= 8 && r <= 23) return 'Perkemahan Kurcaci';
     if (r <= 8 && c >= 11 && c <= 24) return 'Hutan Suci Elf';
     if (r >= 18 && c >= 11 && c <= 24) return 'Batu Naga Kuno';
     return 'Alun-Alun Hutan Rimba';
